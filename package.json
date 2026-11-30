@@ -1,0 +1,14 @@
+{
+  "name": "gradient-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A build-first, offline academy for AI engineers and researchers: 80 projects, 12 act reviews, 88 concepts.",
+  "license": "MIT",
+  "homepage": "https://github.com/hassanraza-ai/gradient-academy",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "check": "python3 scripts/build.py --check",
+    "serve": "python3 scripts/serve.py",
+    "test": "node --test tests"
+  }
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E2E harness</title>
+<style>
+  body { font: 13px/1.5 ui-monospace, monospace; background: #111; color: #ddd; margin: 0; padding: 16px; }
+  pre { white-space: pre-wrap; margin: 0 0 16px; }
+  iframe { width: 1100px; height: 720px; border: 1px solid #333; background: #000; }
+</style>
+</head>
+<body>
+<pre id="log">running…</pre>
+<iframe id="app" title="Gradient Academy under test"></iframe>
+<script>
+/*
+ * Zero-dependency browser test. Serve the repo root and open
+ * /tests/browser-e2e.html. The harness clears the save, drives onboarding,
+ * proves a quest, checks rejection, reloads, and logs a session.
+ *
+ * The page prints RESULT: PASS or RESULT: FAIL, which scripts/e2e.py reads
+ * from a headless Chrome --dump-dom run.
+ */
+const KEY = "gradient-academy-save-v1";
+const log = [];
+const out = document.getElementById("log");
+
+function say(message) {
+  log.push(message);
+  out.textContent = log.join("\n");
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+  say("ok   " + message);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function loaded(frame) {
+  return new Promise((resolve, reject) => {
+    frame.addEventListener("load", resolve, { once: true });
+    frame.addEventListener("error", reject, { once: true });
+  });
+}
+
+async function main() {
+  localStorage.removeItem(KEY);
+
+  const frame = document.getElementById("app");
+  const first = loaded(frame);
+  frame.src = "index.html";
+  await first;
+  const w = frame.contentWindow;
+  let d = frame.contentDocument;
+
+  assert(d.querySelector("h1").textContent.includes("Learn AI by shipping it"), "onboarding renders");
+
+  d.querySelector('input[name="name"]').value = "Zara";
+  for (const box of d.querySelectorAll('input[name="track"]')) {
+    box.checked = box.value === "engineer";
+  }
+  d.querySelector('form[data-form="begin"]').requestSubmit();
+  await sleep(120);
+
+  assert(d.querySelector("h1").textContent.trim() === "Intern", "onboarding leads to the dashboard");
+  assert(w.localStorage.getItem(KEY), "the save reached localStorage");
+
+  w.location.hash = "#/quest/S01";
+  await sleep(120);
+  assert(d.querySelector("h1").textContent.includes("Dev environment"), "quest S01 renders");
+
+  let form = d.querySelector('form[data-form="quest"]');
+  form.querySelector("textarea").value = "done";
+  form.requestSubmit();
+  await sleep(120);
+  let save = JSON.parse(w.localStorage.getItem(KEY));
+  assert(!save.progress.S01, "placeholder proof is refused");
+
+  form = d.querySelector('form[data-form="quest"]');
+  form.querySelector("textarea").value = "Cloned to /tmp/lab and the hello script printed Python 3.13.7.";
+  form.requestSubmit();
+  await sleep(120);
+  save = JSON.parse(w.localStorage.getItem(KEY));
+  assert(save.progress.S01, "a real proof is recorded");
+  assert(d.body.textContent.includes("Proven"), "the quest page shows the proof");
+
+  w.location.hash = "#/dashboard";
+  await sleep(120);
+  assert(d.body.textContent.includes("40 XP"), "the dashboard reflects banked XP");
+
+  const reloaded = loaded(frame);
+  frame.src = "index.html?e2e=reload";
+  await reloaded;
+  d = frame.contentDocument;
+  await sleep(150);
+  assert(d.body.textContent.includes("40 XP"), "progress survives a reload");
+  assert(!d.body.textContent.includes("Learn AI by shipping it"), "onboarding does not reappear");
+
+  frame.contentWindow.location.hash = "#/journal";
+  await sleep(120);
+  const logForm = frame.contentDocument.querySelector('form[data-form="log"]');
+  logForm.querySelector('input[name="hours"]').value = "2";
+  logForm.querySelector('input[name="note"]').value = "E2E session";
+  logForm.requestSubmit();
+  await sleep(120);
+  const after = JSON.parse(frame.contentWindow.localStorage.getItem(KEY));
+  assert(after.hours === 2, "a logged session persists");
+
+  say("RESULT: PASS");
+  document.title = "E2E PASS";
+}
+
+main().catch((error) => {
+  say("RESULT: FAIL");
+  say(String(error && error.stack ? error.stack : error));
+  document.title = "E2E FAIL";
+});
+</script>
+</body>
+</html>

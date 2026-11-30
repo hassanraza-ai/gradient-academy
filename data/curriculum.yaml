@@ -1,0 +1,2295 @@
+# Gradient Academy curriculum.
+#
+# One file is the whole app: concept registry, 80 projects, 12 acts, 12 bosses,
+# 9 ranks, 27 badges, and the three competency profiles. Edit this file, then run
+# `python3 scripts/build.py` to regenerate index.html. Never edit index.html.
+#
+# Fields that matter:
+#   projects[].act        which act lane the quest sits in
+#   projects[].concepts   concept ids from concepts.yaml
+#   projects[].proof      the pass/fail gate; the app refuses placeholders
+#   bosses[].act          the act it closes; requires every relevant quest
+#   badges[].condition    quest-count | quest-ids | boss | boss-count |
+#                         streak | hours | xp | mastery-count
+
+meta:
+  title: Gradient Academy
+  tagline: A build-first academy for AI engineers and researchers
+  version: 1
+  storage_key: gradient-academy-save-v1
+  default_tracks:
+  - engineer
+  - researcher
+  xp_total: 6030
+  quest_total: 80
+  boss_total: 12
+  concept_total: 88
+levels:
+- id: L0
+  name: Recognize
+  evidence: Names the idea and spots it in someone else's code or paper. No independent use.
+- id: L1
+  name: Apply with guide
+  evidence: Reproduces a worked example with notes open. Cannot yet choose the method.
+- id: L2
+  name: Independent
+  evidence: Uses it on a new dataset or codebase without notes, and the project proof gate passes.
+- id: L3
+  name: Design and defend
+  evidence: Chooses the approach, justifies the tradeoff, and answers "why not the alternative?" in a
+    boss review.
+- id: L4
+  name: Extend and teach
+  evidence: Improves or critiques the method, reproduces a result, and teaches it from a blank page.
+profiles:
+- id: engineer
+  name: AI Engineer
+  who: Ships evaluated ML and LLM systems into production, and owns them after launch.
+  exit: 'One deployed system with a model card, a slice report, a reproduced metric, and an incident note.
+    Can be handed a vague problem and return a scoped, measured, monitored service.
+
+    '
+  evidence: Deployed service, CI, logs, rollback drill, capstone defence.
+  defaults:
+    Foundations: 2
+    Classical ML: 3
+    Deep Learning: 2
+    LLM Applications: 3
+    Production: 3
+    Statistics & Decisions: 2
+    Research: 1
+    Ladder builds: 0
+  overrides:
+    env-tooling: 3
+    git-workflow: 3
+    tabular-wrangling: 3
+    missing-data: 3
+    tidy-data: 3
+    linear-models: 2
+    trees-ensembles: 2
+    regularization: 2
+    precision-recall: 2
+    imbalance: 2
+    feature-engineering: 2
+    encoding: 2
+    embeddings: 3
+    attention: 3
+    tokenization: 1
+    convolution: 1
+    augmentation: 1
+    language-modeling: 1
+    sequence-models: 1
+    generative-models: 1
+    model-as-judge: 2
+    tool-use: 2
+    agents: 2
+    lora: 1
+    dataset-card: 2
+    slo: 2
+    rollback: 2
+    prompt-registry: 2
+    threat-model: 2
+    causal: 1
+    segmentation: 1
+    reproduction: 2
+    seeds-error-bars: 2
+    profiling: 2
+    writing: 3
+    documentation: 4
+    preregistration: 0
+    time-series-validation: 2
+    forecasting-baselines: 2
+- id: analyst
+  name: Analyst
+  who: Turns data into decisions that survive scrutiny, without owning the serving stack.
+  exit: 'An experiment or analysis that names its assumptions, quantifies uncertainty, separates correlation
+    from causation where it matters, and ends in a written recommendation a decision-maker can act on.
+
+    '
+  evidence: Decision memo, experiment readout, slice and uncertainty report.
+  defaults:
+    Foundations: 3
+    Classical ML: 2
+    Deep Learning: 1
+    LLM Applications: 1
+    Production: 1
+    Statistics & Decisions: 3
+    Research: 2
+    Ladder builds: 0
+  overrides:
+    env-tooling: 2
+    git-workflow: 2
+    shell-cli: 2
+    linear-algebra: 1
+    gradients: 1
+    splits: 3
+    leakage: 3
+    baselines: 3
+    metrics: 3
+    regression-metrics: 3
+    error-analysis: 3
+    documentation: 3
+    fairness-slices: 3
+    regularization: 1
+    prompting: 2
+    evals: 2
+    tool-use: 0
+    agents: 0
+    trace-eval: 0
+    lora: 0
+    containers: 0
+    rollback: 0
+    prompt-registry: 0
+    causal: 2
+    ablations: 1
+    scaling: 0
+    profiling: 0
+    time-series-validation: 2
+    forecasting-baselines: 1
+- id: researcher
+  name: Researcher
+  who: Reproduces published results, finds the load-bearing assumption, and extends it.
+  exit: 'A reproduction with error bars, one ablation that changes the conclusion, and a write-up that
+    states what would falsify the claim. Can read a paper and rebuild its central experiment from the
+    description.
+
+    '
+  evidence: Reproduction repo, ablation table, paper-style write-up, review.
+  defaults:
+    Foundations: 2
+    Classical ML: 2
+    Deep Learning: 3
+    LLM Applications: 2
+    Production: 1
+    Statistics & Decisions: 2
+    Research: 4
+    Ladder builds: 1
+  overrides:
+    linear-algebra: 3
+    gradients: 3
+    probability: 3
+    uncertainty: 3
+    git-workflow: 1
+    tidy-data: 1
+    threshold-costs: 1
+    feature-engineering: 1
+    pipelines: 1
+    encoding: 1
+    regularization: 1
+    convolution: 2
+    augmentation: 2
+    transfer-learning: 2
+    embeddings: 2
+    tokenization: 2
+    sequence-models: 2
+    tool-use: 1
+    agents: 1
+    trace-eval: 1
+    rag: 3
+    evals: 3
+    retrieval-metrics: 3
+    lora: 3
+    dataset-card: 3
+    artifact-versioning: 2
+    api-validation: 0
+    slo: 0
+    rollback: 0
+    multiple-comparisons: 3
+    ab-testing: 3
+    segmentation: 1
+    scaling: 3
+    profiling: 2
+    preregistration: 3
+    time-series-validation: 2
+    ranking-metrics: 2
+    rl-policy: 2
+out_of_scope:
+- id: recsys
+  reason: 'Recommendation systems are a separate product domain with their own metrics and serving pattern.
+    The ladder build is enough unless you take the recsys elective after the capstone.
+
+    '
+concepts:
+- id: env-tooling
+  name: Virtual environments and packaging
+  group: Foundations
+  level: beginner
+  why: Create an isolated environment, pin dependencies, and reinstall from a lock or a requirements file.
+- id: git-workflow
+  name: Git commits, branches, and remotes
+  group: Foundations
+  level: beginner
+  why: Put work in history, branch safely, and clone a repo somewhere else and run it.
+- id: shell-cli
+  name: Shell navigation and pipelines
+  group: Foundations
+  level: beginner
+  why: List, search, redirect, and chain commands without opening a GUI.
+- id: linear-algebra
+  name: Vectors, matrices, and projections
+  group: Foundations
+  level: beginner
+  why: Compute a matrix-vector product, a projection, and a norm by hand and in NumPy.
+- id: gradients
+  name: Derivatives and gradients
+  group: Foundations
+  level: beginner
+  why: Say what a gradient points at and why a negative gradient step lowers a loss.
+- id: probability
+  name: Random variables and distributions
+  group: Foundations
+  level: beginner
+  why: Simulate an outcome, plot the empirical distribution, and explain the spread.
+- id: uncertainty
+  name: Expectation, variance, and sampling uncertainty
+  group: Foundations
+  level: beginner
+  why: Attach an interval to an estimate and say what the interval does not cover.
+- id: bootstrap
+  name: Bootstrap and resampling
+  group: Foundations
+  level: intermediate
+  why: Build an interval by resampling and show when the shortcut breaks.
+- id: tabular-wrangling
+  name: Tabular loading and summarization
+  group: Foundations
+  level: beginner
+  why: Load a CSV, check dtypes and missingness, and print meaningful descriptives.
+- id: missing-data
+  name: Missing data handling
+  group: Foundations
+  level: beginner
+  why: Handle nulls from training rows only, and say what dropping or imputing changes.
+- id: tidy-data
+  name: Tidy data and reshaping
+  group: Foundations
+  level: beginner
+  why: Reshape wide to long, name keys and units, and spot a broken join.
+- id: eda-plots
+  name: Question-driven EDA and plots
+  group: Foundations
+  level: beginner
+  why: Pick two plots that answer a stated question instead of decorating a notebook.
+- id: splits
+  name: Train, validation, and test splits
+  group: Classical ML
+  level: beginner
+  why: Freeze a test set, tune on validation, and report the test number once.
+- id: cross-validation
+  name: Cross-validation
+  group: Classical ML
+  level: intermediate
+  why: Compare models with folds, and explain why the pipeline must live inside the fold.
+- id: leakage
+  name: Target and temporal leakage
+  group: Classical ML
+  level: beginner
+  why: Point to the exact step that saw the future or the label, and show the score gap it caused.
+- id: generalization
+  name: Overfitting and underfitting
+  group: Classical ML
+  level: beginner
+  why: Read a train/validation curve and name which side of the gap you are on.
+- id: regularization
+  name: Regularization and model capacity
+  group: Classical ML
+  level: intermediate
+  why: Trade training fit for held-out performance with a penalty or a simpler model.
+- id: baselines
+  name: Baselines before models
+  group: Classical ML
+  level: beginner
+  why: Beat the majority class or the mean predictor before claiming a model works.
+- id: linear-models
+  name: Linear and logistic models
+  group: Classical ML
+  level: beginner
+  why: Fit, read, and defend a linear model's coefficients on a real table.
+- id: trees-ensembles
+  name: Trees and ensembles
+  group: Classical ML
+  level: intermediate
+  why: Compare a tree or forest to a linear baseline under the same preprocessing.
+- id: metrics
+  name: Metrics that match the decision
+  group: Classical ML
+  level: beginner
+  why: Choose a metric from the cost of being wrong, not from habit.
+- id: precision-recall
+  name: Precision, recall, and PR curves
+  group: Classical ML
+  level: intermediate
+  why: Explain the precision/recall tradeoff on an imbalanced class and read a PR curve.
+- id: calibration
+  name: Probability calibration
+  group: Classical ML
+  level: advanced
+  why: Show a reliability curve and say whether a predicted 0.8 means 80 percent.
+- id: threshold-costs
+  name: Cost-sensitive thresholds
+  group: Classical ML
+  level: advanced
+  why: Pick a threshold from an explicit cost matrix fitted on validation data only.
+- id: regression-metrics
+  name: RMSE, MAE, and error scale
+  group: Classical ML
+  level: beginner
+  why: Report a regression error in the units of the target and compare it to the mean baseline.
+- id: residual-analysis
+  name: Residual and segment analysis
+  group: Classical ML
+  level: intermediate
+  why: Find where a regressor is wrong from residuals, not from the headline score.
+- id: error-analysis
+  name: Error analysis workflow
+  group: Classical ML
+  level: intermediate
+  why: Read 30 real failures, tag them, ship one mitigation, and re-measure.
+- id: imbalance
+  name: Class imbalance
+  group: Classical ML
+  level: intermediate
+  why: Recognize when accuracy is flattering and report the minority-class numbers.
+- id: feature-engineering
+  name: Feature engineering
+  group: Classical ML
+  level: intermediate
+  why: Invent a feature, justify it, and prove it earns its place under CV.
+- id: pipelines
+  name: Preprocessing pipelines
+  group: Classical ML
+  level: beginner
+  why: Put every fitted transform inside one object that travels with the model.
+- id: encoding
+  name: Categorical encoding
+  group: Classical ML
+  level: intermediate
+  why: Encode categories without leaking the target and handle unseen categories.
+- id: documentation
+  name: Model cards and data notes
+  group: Classical ML
+  level: beginner
+  why: Write intended use, limits, slice metrics, and a refusal in one page.
+- id: fairness-slices
+  name: Fairness and subgroup slices
+  group: Classical ML
+  level: intermediate
+  why: Report performance by group, name who is missing, and propose a mitigation or refusal.
+- id: backprop
+  name: Backpropagation
+  group: Deep Learning
+  level: intermediate
+  why: Derive and implement the backward pass, then match it to autograd on one batch.
+- id: training-dynamics
+  name: Training dynamics and diagnostics
+  group: Deep Learning
+  level: intermediate
+  why: Diagnose a bad loss curve from evidence instead of changing knobs at random.
+- id: convolution
+  name: Convolution and pooling
+  group: Deep Learning
+  level: intermediate
+  why: Build a CNN and compare it with a flattened-pixel baseline on the same split.
+- id: augmentation
+  name: Data augmentation
+  group: Deep Learning
+  level: intermediate
+  why: Ablate one augmentation and report whether it helped.
+- id: transfer-learning
+  name: Transfer learning
+  group: Deep Learning
+  level: intermediate
+  why: Fine-tune a pretrained model and show the gap over training from scratch.
+- id: embeddings
+  name: Embeddings
+  group: Deep Learning
+  level: intermediate
+  why: Turn tokens into vectors and explain one retrieval or similarity result.
+- id: tokenization
+  name: Tokenization and BPE
+  group: Deep Learning
+  level: advanced
+  why: Show one tokenizer failure mode and why it changes model behaviour.
+- id: attention
+  name: Self-attention
+  group: Deep Learning
+  level: advanced
+  why: Trace one attention head on a short input and say what it is mixing.
+- id: transformer
+  name: Transformer architecture
+  group: Deep Learning
+  level: advanced
+  why: Train a small transformer and score it against your bag-of-words baseline.
+- id: language-modeling
+  name: Language modeling and NLL
+  group: Deep Learning
+  level: advanced
+  why: Train a character or token LM and read its loss and samples honestly.
+- id: sequence-models
+  name: Sequence models (RNN to attention)
+  group: Deep Learning
+  level: advanced
+  why: Explain what recurrence did, what it failed at, and what replaced it.
+- id: generative-models
+  name: VAEs and GANs
+  group: Deep Learning
+  level: advanced
+  why: Train a generator, save a sample grid, and name what the samples get wrong.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--computer-vision-a-generator
+- id: prompting
+  name: Prompt design and versioning
+  group: LLM Applications
+  level: intermediate
+  why: Version a prompt and show a fixed test set improving or refusing to improve.
+- id: rag
+  name: Retrieval-augmented generation
+  group: LLM Applications
+  level: advanced
+  why: Retrieve, generate with source IDs, and answer "I do not know" when retrieval misses.
+- id: retrieval-metrics
+  name: Retrieval evaluation (hit rate at k)
+  group: LLM Applications
+  level: advanced
+  why: Measure retrieval separately from generation on labeled queries.
+- id: evals
+  name: Fixed evaluation sets
+  group: LLM Applications
+  level: intermediate
+  why: Run the same labeled cases after every change and catch a regression before shipping.
+- id: model-as-judge
+  name: Model-as-judge calibration
+  group: LLM Applications
+  level: advanced
+  why: Calibrate a judge against your own labels before trusting its score.
+- id: tool-use
+  name: Tool and function calling
+  group: LLM Applications
+  level: advanced
+  why: Call one tool with a schema, a step limit, and an allowed-tool list.
+- id: agents
+  name: Workflows versus agents
+  group: LLM Applications
+  level: advanced
+  why: Argue from evidence when a fixed workflow beats an agent, and the reverse.
+- id: trace-eval
+  name: Trace and process evaluation
+  group: LLM Applications
+  level: advanced
+  why: Grade the transcript for illegal tools, loops, and leaked secrets, not only the answer.
+- id: lora
+  name: LoRA and parameter-efficient fine-tuning
+  group: LLM Applications
+  level: advanced
+  why: Fine-tune a small open model and beat the prompted baseline on the same eval.
+- id: dataset-card
+  name: Dataset and adapter cards
+  group: LLM Applications
+  level: advanced
+  why: Record source, license, filtering, and misuse risk for the data you trained on.
+- id: packaging
+  name: Installable packages
+  group: Production
+  level: intermediate
+  why: Install the project into a clean environment with one documented command.
+- id: ci
+  name: Continuous integration
+  group: Production
+  level: intermediate
+  why: Make a pull request fail when tests, lint, or an eval regress.
+- id: artifact-versioning
+  name: Data and model versioning
+  group: Production
+  level: intermediate
+  why: Say which data and which bytes produced a reported number.
+- id: api-validation
+  name: API contracts and schema validation
+  group: Production
+  level: intermediate
+  why: Return a clear error for a malformed request and test that it stays that way.
+- id: containers
+  name: Containerized inference
+  group: Production
+  level: intermediate
+  why: Build and run the app from a Dockerfile on a clean machine.
+- id: batch-online
+  name: Batch versus online inference
+  group: Production
+  level: intermediate
+  why: Show output parity between the batch job and the API on the same rows.
+- id: slo
+  name: SLOs, latency, and error budgets
+  group: Production
+  level: intermediate
+  why: Write a latency and error target and load-test locally against it.
+- id: prediction-logging
+  name: Prediction logging and dashboards
+  group: Production
+  level: intermediate
+  why: Log inputs and outputs, then summarize volume, latency, and score drift.
+- id: drift
+  name: Data and concept drift
+  group: Production
+  level: advanced
+  why: Detect injected drift on a feature or score and state the false-alarm risk.
+- id: rollback
+  name: Retrain and rollback policy
+  group: Production
+  level: advanced
+  why: Pin a previous artifact and restore it in a practiced motion.
+- id: prompt-registry
+  name: Prompt registry and regression evals
+  group: Production
+  level: advanced
+  why: Keep prompts in versioned files and fail CI when an eval gets worse.
+- id: cost-latency
+  name: Cost, latency, and caching
+  group: Production
+  level: advanced
+  why: Measure tokens, time, and cache effects, then recommend a default.
+- id: threat-model
+  name: Threat modeling and prompt injection
+  group: Production
+  level: advanced
+  why: Map OWASP risks to your app and test one injection path.
+- id: inference
+  name: Estimation and confidence intervals
+  group: Statistics & Decisions
+  level: intermediate
+  why: Separate an estimate from its uncertainty and say what would change your mind.
+- id: multiple-comparisons
+  name: Multiple comparisons
+  group: Statistics & Decisions
+  level: intermediate
+  why: Show how "significant" findings appear under a null and correct or confirm them.
+- id: ab-testing
+  name: A/B test design and analysis
+  group: Statistics & Decisions
+  level: intermediate
+  why: Pick a unit, a primary metric, and a guardrail, then read the result honestly.
+- id: causal
+  name: Confounding and causal caution
+  group: Statistics & Decisions
+  level: advanced
+  why: Separate a causal claim from a causal hope and show how a confounder changes the story.
+- id: segmentation
+  name: Segmentation and stability
+  group: Statistics & Decisions
+  level: intermediate
+  why: Name segments in human language and check they still exist later in time.
+- id: interpretability
+  name: Interpretable models and explanations
+  group: Statistics & Decisions
+  level: intermediate
+  why: Read a coefficient or split, and say where the interpretation lies.
+- id: decision-memo
+  name: Decision writing
+  group: Statistics & Decisions
+  level: intermediate
+  why: Recommend ship, iterate, or kill with evidence, risks, and a falsifier.
+- id: paper-reading
+  name: Paper reading
+  group: Research
+  level: advanced
+  why: Reconstruct a paper's claim, method, and evidence in your own words.
+- id: reproduction
+  name: Minimal reproduction
+  group: Research
+  level: advanced
+  why: Rerun one figure or algorithm at your scale and state the scope line.
+- id: ablations
+  name: Ablation studies
+  group: Research
+  level: advanced
+  why: Change one factor at a time and report the effect with variation.
+- id: seeds-error-bars
+  name: Seeds, error bars, and reproducibility
+  group: Research
+  level: advanced
+  why: Report a mean over seeds with a spread, not a single lucky run.
+- id: scaling
+  name: Scaling at small scale
+  group: Research
+  level: advanced
+  why: Plot loss against compute or tokens and label it a toy trend.
+- id: profiling
+  name: Profiling and throughput
+  group: Research
+  level: advanced
+  why: Find the bottleneck, measure one speedup, and report before and after.
+- id: preregistration
+  name: Pre-registration
+  group: Research
+  level: advanced
+  why: Write the question and stop rule before looking at the full grid.
+- id: writing
+  name: Technical writing and limitations
+  group: Research
+  level: intermediate
+  why: Write related work, method, results, limits, and ethics so a stranger can check you.
+- id: time-series-validation
+  name: Time-ordered validation
+  group: Ladder builds
+  level: intermediate
+  why: Cut the test period in time and never shuffle across it.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--time-series
+- id: forecasting-baselines
+  name: Forecast baselines (persistence and seasonality)
+  group: Ladder builds
+  level: intermediate
+  why: Beat last hour and same hour yesterday before fitting a learned model.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--time-series
+- id: recsys
+  name: Recommendation baselines and factorization
+  group: Ladder builds
+  level: advanced
+  why: Beat a global or popularity mean, then beat it with a model you wrote.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--recommendation
+- id: ranking-metrics
+  name: Ranking versus rating metrics
+  group: Ladder builds
+  level: advanced
+  why: Say what RMSE does not tell you about a ranked list, and measure one ranking check.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--recommendation
+- id: rl-policy
+  name: Reinforcement learning policies
+  group: Ladder builds
+  level: advanced
+  why: Beat a random agent on mean return over seeds, and only then call it solved.
+  ladder:
+    file: LEARNING-LEVELS.md
+    anchor: bench--reinforcement-learning-a-learned-policy
+acts:
+- id: 0
+  name: Boot Camp
+  subtitle: A repo someone else can run
+  intro: Nobody trusts a notebook that only opens on your laptop. This act is the boring machinery that
+    makes every later number believable.
+  boss: B0
+- id: 1
+  name: Number Sense
+  subtitle: Vectors, uncertainty, and a real table
+  intro: Compute by hand, then in NumPy, then on a messy public file. The goal is not a mathematics course.
+    The goal is a bug you can explain.
+  boss: B1
+- id: 2
+  name: The First Model
+  subtitle: Beat a baseline honestly
+  intro: A model that cannot beat the mean is decoration. Learn the split, the pipeline, the residual,
+    and the refusal that belongs in every write-up.
+  boss: B2
+- id: 3
+  name: The Pipeline
+  subtitle: Preprocessing that cannot see the future
+  intro: Most impressive-looking numbers are leaks. Build the pipeline that makes leakage structurally
+    hard, then report quality by slice.
+  boss: B3
+- id: 4
+  name: The Verdict
+  subtitle: Metrics, costs, and honest uncertainty
+  intro: Accuracy is a comfort blanket. Pick a threshold from a cost matrix, show calibration, validate
+    across time, and let error analysis change a decision.
+  boss: B4
+- id: 5
+  name: The Machine Room
+  subtitle: Experiments that reproduce
+  intro: A result you cannot rerun is a rumour. Configs, seeds, budgets, checkpoints, and a log with a
+    git hash. This is where adults do machine learning.
+  boss: B5
+- id: 6
+  name: The Port
+  subtitle: Serve it, log it, notice when it breaks
+  intro: The model leaves the notebook. Expose a contract, separate batch from online, log predictions,
+    and write the drift response before drift arrives.
+  boss: B6
+- id: 7
+  name: The Analyst's Table
+  subtitle: Decisions that survive scrutiny
+  intro: A number is not a decision. Frame the question, quantify uncertainty, separate correlation from
+    causation, and write the memo a stakeholder can act on.
+  boss: B7
+- id: 8
+  name: The Deep End
+  subtitle: Gradients, attention, and evals
+  intro: Backprop from scratch, a transformer you can explain, and an eval that catches a regression.
+    Depth here is what separates a user of models from an engineer of them.
+  boss: B8
+- id: 9
+  name: The Control Room
+  subtitle: Ship it, watch it, roll it back
+  intro: Packages, CI, containers, SLOs, drift, cost, and a rollback you have actually rehearsed. A system
+    that cannot be operated is a demo.
+  boss: B9
+- id: 10
+  name: The Lab
+  subtitle: Reproduce, ablate, and write it down
+  intro: Read the paper, rebuild the baseline, run the ablation that could change the conclusion, and
+    publish the negative result. Research is a habit, not a title.
+  boss: B10
+- id: 11
+  name: The Vault
+  subtitle: One system, defended
+  intro: The capstone is not a bigger notebook. It is a system a stranger can run, a model card they can
+    audit, and a two-page argument you can defend.
+  boss: B11
+projects:
+- id: S01
+  title: Dev environment and first repo
+  act: 0
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 3-5 h
+  concepts:
+  - env-tooling
+  - git-workflow
+  shortcut: No copy-pasted global installs; the README must work from a fresh virtual environment.
+  proof: Clone into a new directory, run the README steps, and the hello script prints the Python version
+    from a pinned requirements file.
+  mission: Build the lab. Create the repo, the virtual environment, and a README that survives a clean
+    clone.
+  reward: The Vault gets its first commit, and every later quest has a home.
+- id: S02
+  title: Shell and notebook lab
+  act: 0
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 3-4 h
+  concepts:
+  - shell-cli
+  - tabular-wrangling
+  - eda-plots
+  shortcut: No GUI-only steps; every listed operation has a command you can paste.
+  proof: A shell transcript and the notebook reproduce the same row count and one saved figure.
+  mission: Prove you can move a file through the shell and through a notebook without a GUI, and that
+    both paths agree.
+  reward: Shell fluency and a notebook you can rerun from the top.
+- id: S03
+  title: Reproducible analysis template
+  act: 0
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 3-5 h
+  concepts:
+  - env-tooling
+  - git-workflow
+  shortcut: No global installs and no absolute paths in committed files.
+  proof: One command installs dependencies and runs the demo or tests in a clean checkout.
+  mission: Turn the lab into a template. One command installs and runs, with no absolute paths and no
+    global packages.
+  reward: A reusable project skeleton for all 19 remaining builds.
+- id: S04
+  title: Linear algebra in NumPy
+  act: 1
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 4-6 h
+  concepts:
+  - linear-algebra
+  - gradients
+  shortcut: NumPy only for the core; no `np.linalg.solve` and no autograd on the first pass.
+  proof: Hand-computed values match the code for one matrix-vector product and one projection.
+  mission: Implement vectors, a matrix-vector product, and a projection in NumPy, and check them against
+    arithmetic you did by hand.
+  reward: Linear algebra stops being notation and becomes array shapes.
+- id: S05
+  title: Probability simulation lab
+  act: 1
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 4-6 h
+  concepts:
+  - probability
+  - uncertainty
+  - bootstrap
+  shortcut: No stats library for the core interval; resample the data yourself.
+  proof: A coverage simulation where the 95 percent interval contains the true mean in roughly 95 percent
+    of repeats.
+  mission: Simulate an outcome, then estimate a mean with an interval you built by resampling. Show what
+    the interval does not mean.
+  reward: The first honest error bar in the Vault.
+- id: S06
+  title: Tabular wrangling and EDA
+  act: 1
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 40
+  est: 5-7 h
+  concepts:
+  - tabular-wrangling
+  - missing-data
+  - tidy-data
+  - eda-plots
+  shortcut: No dropping rows before you have counted them.
+  proof: The cleaning function reruns on a fixture, and two plots answer the stated question.
+  mission: Load a public table, count what is missing, clean it without dropping rows silently, and answer
+    one question with two plots.
+  reward: A cleaning function with a fixture test.
+- id: S07
+  title: Classification pipeline
+  act: 2
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 50
+  est: 6-8 h
+  concepts:
+  - pipelines
+  - splits
+  - cross-validation
+  - leakage
+  - baselines
+  - metrics
+  shortcut: No preprocessing fitted outside the pipeline, and no tuning against the test split.
+  proof: Dummy baseline and model score on a held-out split, plus the leaky-versus-clean CV gap.
+  mission: Fit a pipeline against a dummy baseline on a frozen split. Then show the score gap a leak would
+    have produced.
+  reward: The first defensible classification number.
+- id: S08
+  title: Regression with error analysis
+  act: 2
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 50
+  est: 5-7 h
+  concepts:
+  - regression-metrics
+  - residual-analysis
+  - baselines
+  shortcut: No RMSE reported alone; the mean-predictor baseline goes first.
+  proof: Residual plots and segment errors, with the baseline MAE next to the model MAE.
+  mission: Predict a price, beat the mean predictor, and find the segment where your model is worst.
+  reward: Residual plots that name a real failure.
+- id: S09
+  title: Ethics and documentation audit
+  act: 2
+  pathway: Shared fundamentals
+  tier: shared
+  xp: 50
+  est: 5-7 h
+  concepts:
+  - documentation
+  - fairness-slices
+  - leakage
+  shortcut: No claim without a slice table or a named limitation.
+  proof: One-page model card with intended use, a slice table, and at least one refusal.
+  mission: Audit your own model. Write the card, find one slice or misuse problem, and state what you
+    refuse to use it for.
+  reward: A model card and the ethics habit that survives the rest of the path.
+- id: M01
+  title: Leak-proof tabular pipeline
+  act: 3
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 8-10 h
+  concepts:
+  - pipelines
+  - leakage
+  - encoding
+  - missing-data
+  shortcut: ColumnTransformer and imputer live inside the pipeline only.
+  proof: Leaky and clean CV scores shown side by side, with the gap explained.
+  mission: 'Build the leak-proof pipeline: encoding, imputation, and scaling all fitted inside the folds.
+    Publish the leaky-versus-clean gap.'
+  reward: A pipeline you can reuse without re-deriving the leak rules.
+- id: M02
+  title: Custom features and model bake-off
+  act: 3
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 7-9 h
+  concepts:
+  - feature-engineering
+  - cross-validation
+  - trees-ensembles
+  - regularization
+  shortcut: Both model families get the same preprocessing, and neither sees the test split.
+  proof: Bake-off table under identical folds, plus one feature's marginal contribution.
+  mission: Invent one feature and run a bake-off between two model families under the same preprocessing.
+    Keep the search budget tiny.
+  reward: A feature with evidence, and a bake-off table you can defend.
+- id: M03
+  title: Data quality and slice report
+  act: 3
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - missing-data
+  - fairness-slices
+  - documentation
+  shortcut: No silent row drops; every exclusion is counted.
+  proof: Slice table where the worst slice is named, with one sentence you would send a product manager.
+  mission: Report quality by slice, name the worst segment, and write the sentence you would send a product
+    manager.
+  reward: A slice report that turns a score into a decision input.
+- id: M04
+  title: Cost-sensitive classifier
+  act: 4
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 8-10 h
+  concepts:
+  - threshold-costs
+  - calibration
+  - precision-recall
+  - imbalance
+  shortcut: Threshold chosen on validation only; no accuracy headline.
+  proof: Cost matrix, chosen threshold, reliability curve, and minority-class PR numbers.
+  mission: Define an explicit cost, pick a threshold on validation only, and show the reliability curve.
+    No accuracy headline.
+  reward: A cost-aware classifier and the calibration plot to defend it.
+- id: M05
+  title: Time-aware validation
+  act: 4
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - time-series-validation
+  - splits
+  shortcut: No shuffling across the time cut.
+  proof: Random-split and walk-forward scores in one table, with which number you would ship.
+  mission: Compare a random split with a walk-forward split on time-ordered data, and say which number
+    you would ship.
+  reward: A time-aware evaluation habit.
+- id: M06
+  title: Error-analysis playbook
+  act: 4
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 7-9 h
+  concepts:
+  - error-analysis
+  - metrics
+  shortcut: No mitigation before 30 failures have been read and tagged.
+  proof: Tagged error taxonomy, one mitigation, and the re-measured delta.
+  mission: Read 30 failures, tag them, ship one mitigation, and re-measure. Error analysis has to change
+    a decision.
+  reward: An error taxonomy and a measured improvement.
+- id: M07
+  title: Experiment log from scratch
+  act: 5
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 5-7 h
+  concepts:
+  - artifact-versioning
+  - seeds-error-bars
+  shortcut: No notebook-only runs; if it is not in the config, it did not happen.
+  proof: The same seed run twice gives the same metric, and the log row includes the git hash.
+  mission: Put training behind a config and a seed. Run it twice, store metrics, duration, and the git
+    hash.
+  reward: A rerunnable training job instead of a lucky notebook.
+- id: M08
+  title: Budgeted hyperparameter search
+  act: 5
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - cross-validation
+  - generalization
+  shortcut: The budget is enforced in the script, not in your head.
+  proof: Search space, budget, winner, and a written warning about overfitting validation.
+  mission: Run a hyperparameter search with a hard budget that finishes on a CPU, and report the budget
+    next to the winner.
+  reward: A search you can defend against the overfitting objection.
+- id: M09
+  title: Checkpoints and resume
+  act: 5
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - artifact-versioning
+  - seeds-error-bars
+  shortcut: No retraining from scratch when the task says resume.
+  proof: Kill and resume produces the same final metric as an uninterrupted run.
+  mission: Kill a training run and resume it without silently changing the result. Document the procedure
+    and checksum the data.
+  reward: Checkpoint discipline and a resume you have actually tested.
+- id: M10
+  title: Model API
+  act: 6
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - api-validation
+  - batch-online
+  shortcut: No hard-coded prediction in the core; load the saved model.
+  proof: Valid payload returns 200, malformed payload returns 422, and both are asserted in tests.
+  mission: Serve the saved model behind FastAPI. One valid payload, one malformed payload, both asserted
+    in tests.
+  reward: The model leaves the notebook and answers over HTTP.
+- id: M11
+  title: Batch vs. online
+  act: 6
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 5-7 h
+  concepts:
+  - batch-online
+  - api-validation
+  shortcut: The same model artifact serves both paths.
+  proof: Row-by-row parity between the batch CSV output and the API responses.
+  mission: Score the same rows in batch and online, then prove the outputs match row by row.
+  reward: A parity test and a batch path you trust.
+- id: M12
+  title: Prediction logging and drift stubs
+  act: 6
+  pathway: Machine Learning Engineering
+  tier: path
+  xp: 70
+  est: 6-8 h
+  concepts:
+  - prediction-logging
+  - drift
+  - rollback
+  shortcut: No dashboard before JSONL logs exist.
+  proof: JSONL log, a summary notebook, a written drift response, and a pinned rollback step.
+  mission: Log inputs and predictions, summarize drift on one feature, and write the response plan plus
+    a pinned rollback step.
+  reward: The first operational dashboard and an incident answer.
+- id: D01
+  title: Question-driven deep dive
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - eda-plots
+  - tidy-data
+  - decision-memo
+  shortcut: No plot without the question it answers.
+  proof: One question, provenance, cleaning steps, two plots, and stated caveats.
+  mission: Ship **Question-driven deep dive** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D02
+  title: Tidy data and a style guide
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - tidy-data
+  - missing-data
+  shortcut: No manual find-and-replace in the final table.
+  proof: The reshape script reruns, and a broken-join test fails on a bad key.
+  mission: Ship **Tidy data and a style guide** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D03
+  title: Stakeholder one-pager
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - decision-memo
+  - writing
+  shortcut: No finding without its confidence.
+  proof: One page a stakeholder can act on without you narrating it.
+  mission: Ship **Stakeholder one-pager** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D04
+  title: Pre-registered comparison
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - inference
+  - preregistration
+  shortcut: The hypothesis and metric are committed before the outcome is opened.
+  proof: The plan commit timestamp precedes the results commit; interval and test are interpreted in plain
+    language.
+  mission: Ship **Pre-registered comparison** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D05
+  title: Bootstrap and simulation
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - bootstrap
+  - uncertainty
+  - inference
+  shortcut: No library confidence interval for the core; resample.
+  proof: A coverage table showing where the procedure is well calibrated and where it breaks.
+  mission: Ship **Bootstrap and simulation** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D06
+  title: Multiple-testing caution
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - multiple-comparisons
+  - inference
+  shortcut: No uncorrected p-value parade.
+  proof: A null simulation showing false positives, plus a correction or holdout confirmation.
+  mission: Ship **Multiple-testing caution** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D07
+  title: A/B design and analysis
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - ab-testing
+  - inference
+  - multiple-comparisons
+  shortcut: Primary metric, guardrail, and unit are fixed before analysis.
+  proof: Effect size with uncertainty and a ship, iterate, or kill call.
+  mission: Ship **A/B design and analysis** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D08
+  title: Confounding case study
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - causal
+  - interpretability
+  shortcut: No causal verb without an assumption list.
+  proof: The confounder shown, a stratified estimate, and a DAG-style sketch.
+  mission: Ship **Confounding case study** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D09
+  title: Decision memo
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - decision-memo
+  - writing
+  shortcut: No ethics risks in a footnote.
+  proof: Memo with options, evidence, ethics risks, and a pre-mortem.
+  mission: Ship **Decision memo** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D10
+  title: Interpretable model for a decision
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - interpretability
+  - linear-models
+  shortcut: No black box unless it earns the complexity against a readable baseline.
+  proof: Coefficients or splits explained, including where the interpretation can lie.
+  mission: Ship **Interpretable model for a decision** end to end. The proof gate is the definition of
+    done; do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D11
+  title: Segmentation with caveats
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - segmentation
+  - generalization
+  shortcut: No segment names before a stability check.
+  proof: Segment table, holdout stability, and the risks of acting on the labels.
+  mission: Ship **Segmentation with caveats** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: D12
+  title: Fairness and representation audit
+  act: 7
+  pathway: Data Science & Analytics
+  tier: path
+  xp: 50
+  est: 4-6 h
+  concepts:
+  - fairness-slices
+  - documentation
+  shortcut: No "not applicable" without saying who is missing from the data.
+  proof: Slice findings, a proxy check, a mitigation or refusal, and a datasheet.
+  mission: Ship **Fairness and representation audit** end to end. The proof gate is the definition of
+    done; do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A01
+  title: Tiny autograd
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - backprop
+  - gradients
+  shortcut: No autograd library for the core.
+  proof: Gradients match PyTorch on the same expression within a stated tolerance.
+  mission: Ship **Tiny autograd** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A02
+  title: MLP in PyTorch
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - training-dynamics
+  - generalization
+  shortcut: No high-level Trainer for the first training loop.
+  proof: Learning curves against a logistic baseline, with an under- or overfitting verdict.
+  mission: Ship **MLP in PyTorch** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A03
+  title: Training-dynamics debugger
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - training-dynamics
+  - generalization
+  shortcut: Break it on purpose before you fix it.
+  proof: Bad init or huge learning rate, the diagnostic that catches it, and the recovery.
+  mission: Ship **Training-dynamics debugger** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A04
+  title: Small CNN from scratch
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - convolution
+  - augmentation
+  - metrics
+  shortcut: No pretrained weights.
+  proof: The CNN beats a flattened-pixel baseline on the same test split, with wall clock reported.
+  mission: Ship **Small CNN from scratch** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A05
+  title: Transfer-learning classifier
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - transfer-learning
+  - error-analysis
+  - augmentation
+  shortcut: Freeze the backbone first, then unfreeze deliberately.
+  proof: Fine-tune versus from-scratch table on the same split, plus a failure gallery.
+  mission: Ship **Transfer-learning classifier** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A06
+  title: Vision model card
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - documentation
+  - fairness-slices
+  shortcut: No card without a license and a consent note.
+  proof: Model card with intended use, a failure gallery, a bias or consent note, and one refusal.
+  mission: Ship **Vision model card** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A07
+  title: Character-level LM
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - language-modeling
+  - sequence-models
+  - tokenization
+  shortcut: No pretrained LM for the core.
+  proof: A reproducible test loss and samples from your own training loop.
+  mission: Ship **Character-level LM** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A08
+  title: A small GPT
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - transformer
+  - attention
+  - language-modeling
+  shortcut: No `nn.Transformer` for the core; write the blocks.
+  proof: Trains in minutes to hours, samples, and reports one context or head ablation.
+  mission: Ship **A small GPT** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A09
+  title: Attention and tokenizer lab
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - attention
+  - tokenization
+  - embeddings
+  shortcut: No tokenizer call without printing the tokens.
+  proof: An attention visualization plus one tokenizer failure written up with its consequence.
+  mission: Ship **Attention and tokenizer lab** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A10
+  title: Prompted app with a test set
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - prompting
+  - evals
+  shortcut: A prompt change only counts against the fixed set.
+  proof: Versioned prompt and at least 20 labeled cases rerun after the change.
+  mission: Ship **Prompted app with a test set** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A11
+  title: RAG over a doc set
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - rag
+  - retrieval-metrics
+  - embeddings
+  shortcut: No generation score without a separate retrieval score.
+  proof: hit-rate@k on labeled queries, and answers carry source IDs or say they do not know.
+  mission: Ship **RAG over a doc set** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A12
+  title: Eval harness
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - evals
+  - model-as-judge
+  - cost-latency
+  shortcut: No judge score without agreement against your own labels.
+  proof: Rule checks, a human review sample, judge agreement, and per-request cost and time.
+  mission: Ship **Eval harness** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A13
+  title: Tool-using loop
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - tool-use
+  - agents
+  - trace-eval
+  shortcut: Hard step limit and allowed-tool list in code, not in the prompt alone.
+  proof: Logged tool calls, a step cap that fires, and one illegal-tool case.
+  mission: Ship **Tool-using loop** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A14
+  title: Workflow vs. agent
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - agents
+  - cost-latency
+  - trace-eval
+  shortcut: Same task set for the workflow and the agent.
+  proof: Success, steps, cost, and failure modes compared, plus a written when-not-to-use.
+  mission: Ship **Workflow vs. agent** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A15
+  title: Trace eval
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - trace-eval
+  - evals
+  shortcut: No answer-only grading.
+  proof: Process checks for an illegal tool, a loop, and a secret leak, run before shipping.
+  mission: Ship **Trace eval** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A16
+  title: LoRA on a small model
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - lora
+  - dataset-card
+  shortcut: No full fine-tune; LoRA or QLoRA only.
+  proof: Dataset card with source, license, and filtering, plus a seeded training script.
+  mission: Ship **LoRA on a small model** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A17
+  title: Before/after eval
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - evals
+  - lora
+  shortcut: Base, prompted base, and LoRA measured on the same set.
+  proof: Table with wins and regressions on the same frozen cases.
+  mission: Ship **Before/after eval** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: A18
+  title: Adapter card
+  act: 8
+  pathway: Deep Learning & AI
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - dataset-card
+  - documentation
+  - threat-model
+  shortcut: No release without a misuse boundary.
+  proof: Adapter card with provenance, eval, known failures, and what you refuse to release.
+  mission: Ship **Adapter card** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O01
+  title: Installable package
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - packaging
+  shortcut: No `sys.path` hacks.
+  proof: Run `pip install .` in a clean virtual environment, then import the helper and pass the tests.
+  mission: Ship **Installable package** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O02
+  title: CI on a free tier
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - ci
+  - packaging
+  shortcut: No CI that only runs on your machine.
+  proof: A pull request with a failing test turns red, and a fork can run the same workflow.
+  mission: Ship **CI on a free tier** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O03
+  title: Data and model versioning
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - artifact-versioning
+  - seeds-error-bars
+  shortcut: No untracked model bytes.
+  proof: A SHA-256 trail from training file to artifact, and a test that fails when the hash changes.
+  mission: Ship **Data and model versioning** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O04
+  title: Containerized inference app
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - containers
+  - api-validation
+  shortcut: No secrets in image layers.
+  proof: Run `docker build` and `docker run`, then the same schema tests pass against the container.
+  mission: Ship **Containerized inference app** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O05
+  title: Batch prediction job
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - batch-online
+  - api-validation
+  shortcut: A schema failure exits non-zero instead of skipping rows.
+  proof: A bad CSV exits non-zero, and a good CSV matches the API path row by row.
+  mission: Ship **Batch prediction job** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O06
+  title: Smoke test and SLO draft
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - slo
+  - containers
+  shortcut: No load test against a system you do not own.
+  proof: Health and predict smoke tests, plus a written latency and error budget.
+  mission: Ship **Smoke test and SLO draft** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O07
+  title: Offline/online metric dashboard
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - prediction-logging
+  - metrics
+  shortcut: No dashboard without stored logs behind it.
+  proof: JSONL or SQLite logs and a summary of volume, latency, errors, and the task metric.
+  mission: Ship **Offline/online metric dashboard** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O08
+  title: Drift detection
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - drift
+  - prediction-logging
+  shortcut: No drift alert without a training baseline distribution.
+  proof: Injected drift fires the detector, and the false-alarm risk is discussed.
+  mission: Ship **Drift detection** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O09
+  title: Retrain and rollback policy
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - rollback
+  - drift
+  shortcut: Rollback must be executed once, not only described.
+  proof: A pinned artifact is restored, and a dry-run retrain runs on a newer slice.
+  mission: Ship **Retrain and rollback policy** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O10
+  title: Prompt registry and regression evals
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - prompt-registry
+  - evals
+  - ci
+  shortcut: Prompts live in versioned files, not chat history.
+  proof: A worse prompt fails CI, and the previous version passes.
+  mission: Ship **Prompt registry and regression evals** end to end. The proof gate is the definition
+    of done; do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O11
+  title: Cost and latency study
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - cost-latency
+  - evals
+  shortcut: No guessed cost; log tokens and wall time.
+  proof: A cache, context-length, and model-size table, plus a recommended default.
+  mission: Ship **Cost and latency study** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: O12
+  title: Threat model
+  act: 9
+  pathway: MLOps & Deployment
+  tier: path
+  xp: 60
+  est: 5-8 h
+  concepts:
+  - threat-model
+  - agents
+  shortcut: No "we trust the model" row in the threat model.
+  proof: Five OWASP risks mapped to your app with mitigations, plus one prompt-injection test.
+  mission: Ship **Threat model** end to end. The proof gate is the definition of done; do not start the
+    next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R01
+  title: Annotated paper walkthrough
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - paper-reading
+  - writing
+  shortcut: No summary from a blog; open the paper.
+  proof: Problem, method, equations in your words, claims, and what would falsify them.
+  mission: Ship **Annotated paper walkthrough** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R02
+  title: Minimal reproduction
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - reproduction
+  - seeds-error-bars
+  shortcut: No "reproduced" claim without a command that reruns it.
+  proof: Reruns on free compute and states whether you reproduced the algorithm or the original scale.
+  mission: Ship **Minimal reproduction** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R03
+  title: Related-work map
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - paper-reading
+  - writing
+  shortcut: No citation you did not open.
+  proof: 8 to 12 items mapped, with settled-versus-hype notes and ethics or dual-use notes.
+  mission: Ship **Related-work map** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R04
+  title: Clean baseline
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - baselines
+  - reproduction
+  - seeds-error-bars
+  shortcut: No baseline copied without understanding every line.
+  proof: Your repo matches or documents the gap to a small-scale published number.
+  mission: Ship **Clean baseline** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R05
+  title: Ablation study
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - ablations
+  - seeds-error-bars
+  - preregistration
+  shortcut: The analysis plan is committed before the full grid.
+  proof: Three seeds, a table with variation, and a what-I-would-not-conclude line.
+  mission: Ship **Ablation study** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R06
+  title: Negative-result write-up
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - writing
+  - ablations
+  shortcut: Failed runs stay in the report.
+  proof: The report includes the failed runs and what they changed.
+  mission: Ship **Negative-result write-up** end to end. The proof gate is the definition of done; do
+    not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R07
+  title: Tiny scaling law
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - scaling
+  - ablations
+  shortcut: No frontier-scale claim from a toy run.
+  proof: A loss-versus-compute or loss-versus-tokens plot labelled as a toy trend.
+  mission: Ship **Tiny scaling law** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R08
+  title: Faster training loop
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - profiling
+  - scaling
+  shortcut: Measure before optimizing.
+  proof: Before and after throughput with the bottleneck named.
+  mission: Ship **Faster training loop** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R09
+  title: Public training log
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - seeds-error-bars
+  - writing
+  - artifact-versioning
+  shortcut: No hand-edited plots.
+  proof: A public log with config, hash, hardware, and time, plus a scripted plot gallery.
+  mission: Ship **Public training log** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R10
+  title: Subfield review
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - paper-reading
+  - writing
+  shortcut: Narrow topic, official papers first.
+  proof: A 4 to 8 page review with a touchable open-questions section.
+  mission: Ship **Subfield review** end to end. The proof gate is the definition of done; do not start
+    the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R11
+  title: Pre-registered mini-experiment
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - preregistration
+  - ablations
+  shortcut: The stop rule is dated before the final runs.
+  proof: The plan timestamp precedes results, and exploratory extras are labelled post hoc.
+  mission: Ship **Pre-registered mini-experiment** end to end. The proof gate is the definition of done;
+    do not start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: R12
+  title: Public report and code
+  act: 10
+  pathway: AI Research
+  tier: path
+  xp: 70
+  est: 6-9 h
+  concepts:
+  - writing
+  - reproduction
+  - documentation
+  shortcut: No release without limitations and ethics.
+  proof: A repo and report a supervisor would not immediately reject.
+  mission: Ship **Public report and code** end to end. The proof gate is the definition of done; do not
+    start the next build until it passes.
+  reward: One more artifact in the Vault, plus a concept you can now defend.
+- id: C1
+  title: 'Capstone C1: An evaluated ML service'
+  act: 11
+  pathway: Capstone
+  tier: capstone
+  xp: 220
+  est: 20-30 h
+  concepts:
+  - pipelines
+  - leakage
+  - fairness-slices
+  - api-validation
+  - documentation
+  shortcut: The core path runs on a CPU or free tier.
+  proof: Training and inference rerun from the README, the model card has slices, and the API tests pass.
+  mission: 'Ship one evaluated ML service end to end: dataset, pipeline, baseline, chosen model, model
+    card, API or batch job, tests, and prediction logs.'
+  reward: The Vault closes with a system a hiring manager can read in ten minutes.
+- id: C2
+  title: 'Capstone C2: A decision-quality analysis'
+  act: 11
+  pathway: Capstone
+  tier: capstone
+  xp: 180
+  est: 15-20 h
+  concepts:
+  - inference
+  - decision-memo
+  - fairness-slices
+  - writing
+  shortcut: No causal language without assumptions.
+  proof: A brief a stakeholder can use unaided, reruns from the README, and has an ethics section.
+  mission: 'Ship **Capstone C2: A decision-quality analysis** end to end. The proof gate is the definition
+    of done; do not start the next build until it passes.'
+  reward: A portfolio artifact a stranger can read, run, and challenge.
+- id: C3
+  title: 'Capstone C3: An evaluated LLM or deep-learning application'
+  act: 11
+  pathway: Capstone
+  tier: capstone
+  xp: 180
+  est: 15-20 h
+  concepts:
+  - evals
+  - rag
+  - tool-use
+  - threat-model
+  - documentation
+  shortcut: A free local or free-tier model on the core path.
+  proof: Baseline versus system table on a fixed set, a trace or error gallery, and an ethics and security
+    note.
+  mission: 'Ship **Capstone C3: An evaluated LLM or deep-learning application** end to end. The proof
+    gate is the definition of done; do not start the next build until it passes.'
+  reward: A portfolio artifact a stranger can read, run, and challenge.
+- id: C4
+  title: 'Capstone C4: A monitored, tested deployment'
+  act: 11
+  pathway: Capstone
+  tier: capstone
+  xp: 180
+  est: 15-20 h
+  concepts:
+  - ci
+  - containers
+  - drift
+  - rollback
+  - threat-model
+  shortcut: Runs locally or on a free tier.
+  proof: CI green, the container runs, a drift dashboard exists, rollback was executed, and the threat
+    model is written.
+  mission: 'Ship **Capstone C4: A monitored, tested deployment** end to end. The proof gate is the definition
+    of done; do not start the next build until it passes.'
+  reward: A portfolio artifact a stranger can read, run, and challenge.
+- id: C5
+  title: 'Capstone C5: A small, honest research contribution'
+  act: 11
+  pathway: Capstone
+  tier: capstone
+  xp: 180
+  est: 15-20 h
+  concepts:
+  - reproduction
+  - ablations
+  - writing
+  - preregistration
+  shortcut: No novelty claim beyond the scale actually run.
+  proof: The main table reruns, or the hardware gap is documented with a smaller surrogate.
+  mission: 'Ship **Capstone C5: A small, honest research contribution** end to end. The proof gate is
+    the definition of done; do not start the next build until it passes.'
+  reward: A portfolio artifact a stranger can read, run, and challenge.
+bosses:
+- id: B0
+  act: 0
+  name: The Clean Room
+  xp: 40
+  badge: clean-room
+  brief: A reviewer clones your repo into an empty directory, deletes nothing, and runs only what the
+    README says. No hints, no narration.
+  proof: Paste the clone-and-run transcript, including the Python version and the output of the demo or
+    test command.
+- id: B1
+  act: 1
+  name: The Auditor
+  xp: 40
+  badge: number-sense
+  brief: The Auditor asks you to explain one matrix product and one confidence interval without notes,
+    then changes one number and asks what happens.
+  proof: Write the two explanations from memory, then re-run your code with the changed number and record
+    whether your prediction held.
+- id: B2
+  act: 2
+  name: The Skeptic
+  xp: 40
+  badge: skeptic
+  brief: The overfit is on the board. Defend your metric, your baseline, your split, and the harm if the
+    model is wrong. One unsupported claim and you lose.
+  proof: A one-page defence with the baseline number, the metric choice, the split diagram, and one subgroup
+    or misuse finding.
+- id: B3
+  act: 3
+  name: The Leak
+  xp: 40
+  badge: leak-hunter
+  brief: The Overfit hands you a notebook with a suspiciously high score. Find the leak, prove it with
+    a controlled rerun, and fix it without changing the model.
+  proof: A before-and-after table showing the clean score, plus one sentence naming the exact line or
+    step that leaked.
+- id: B4
+  act: 4
+  name: The Cost Center
+  xp: 40
+  badge: cost-aware
+  brief: Finance asks why your threshold is where it is. Show the cost matrix, the calibration evidence,
+    and the sensitivity of the decision to a wrong cost.
+  proof: A cost table, the threshold chosen on validation, and one rerun with a different false-negative
+    cost that changes or does not change the decision.
+- id: B5
+  act: 5
+  name: The Reproducer
+  xp: 40
+  badge: immutable
+  brief: You are given a commit hash and a config from last month. Reproduce the number. If you cannot,
+    explain exactly what is missing and add it.
+  proof: The reproduced metric, the hash and config used, and either a match or a written missing-artifact
+    list.
+- id: B6
+  act: 6
+  name: The Incident
+  xp: 40
+  badge: on-call
+  brief: A schema change hits the endpoint and predictions drift. Restore service, say who was affected,
+    and write the follow-up action.
+  proof: A failing request, the 422 or fallback response, the rollback or fix, the restored smoke test,
+    and a three-line incident note naming affected users.
+- id: B7
+  act: 7
+  name: The Segment
+  xp: 60
+  badge: analyst
+  brief: 'Bring three artifacts: one decision memo, one pre-registered comparison, and one slice or fairness
+    audit. For each, state the decision it supports, the counterfactual, and the assumption that would
+    flip it. Then defend why a difference in means is not yet a decision.'
+  proof: Paste the memo's decision line and the three numbers behind it, the pre-registration timestamp
+    or commit, and the worst slice with its size and interval.
+- id: B8
+  act: 8
+  name: The Depth Charge
+  xp: 60
+  badge: depth-charge
+  brief: Bring two trained models and one failure. Show a loss curve you diagnosed, an ablation that changed
+    a conclusion, and the eval that would catch a regression. Explain backprop through one layer without
+    notes, then change one learning rate and predict the curve before you run it.
+  proof: Paste the loss curve diagnosis, the ablation table with the changed conclusion, the eval name
+    and its failure case, and your prediction accuracy on the learning-rate change.
+- id: B9
+  act: 9
+  name: The Pager
+  xp: 60
+  badge: operator
+  brief: 'The service is live. Walk a request from payload to log. Then handle a simulated incident: a
+    drift alert, a bad deploy, and a rollback. The reviewer will ask what you would have missed without
+    the dashboard, and which alert is noise.'
+  proof: Paste the request trace, the incident timeline with timestamps, the rollback command and its
+    test output, and the one alert you would delete.
+- id: B10
+  act: 10
+  name: The Reviewer
+  xp: 60
+  badge: reviewer
+  brief: 'Present a reproduction of one paper or public result. Show the baseline, the error bars across
+    at least three seeds, one ablation, and the claim you could not reproduce. Answer: what would falsify
+    the original claim, and what would falsify yours?'
+  proof: Paste the reproduction table with seeds, the ablation delta, the unreproduced claim, and both
+    falsifiers in one sentence each.
+- id: B11
+  act: 11
+  name: The Panel
+  xp: 100
+  badge: panel
+  brief: Three reviewers, ten minutes, no slides. Metric, split, baseline, failure modes, ethics, and
+    what you would do with one more month.
+  proof: The two-page capstone write-up, the live demo command, and three questions you could not answer,
+    written down honestly.
+ranks:
+- xp: 0
+  title: Intern
+- xp: 250
+  title: Apprentice
+- xp: 600
+  title: Junior Engineer
+- xp: 1100
+  title: Engineer
+- xp: 1800
+  title: Senior Engineer
+- xp: 2600
+  title: Staff Engineer
+- xp: 3600
+  title: Lead Engineer
+- xp: 4700
+  title: Principal
+- xp: 6030
+  title: Fellow
+badges:
+- id: first-commit
+  name: First Commit
+  condition:
+    type: quest-count
+    value: 1
+  hint: Prove one quest.
+- id: ten-quests
+  name: Ten Builds
+  condition:
+    type: quest-count
+    value: 10
+  hint: Prove ten quests.
+- id: half-path
+  name: Halfway Down
+  condition:
+    type: quest-count
+    value: 40
+  hint: Prove forty quests.
+- id: whole-descent
+  name: The Whole Descent
+  condition:
+    type: quest-count
+    value: 80
+  hint: Prove every quest in the catalog.
+- id: clean-room
+  name: Clean Room
+  condition:
+    type: boss
+    value: B0
+  hint: Clear The Clean Room.
+- id: number-sense
+  name: Number Sense
+  condition:
+    type: boss
+    value: B1
+  hint: Clear The Auditor.
+- id: skeptic
+  name: The Skeptic Survived
+  condition:
+    type: boss
+    value: B2
+  hint: Clear The Skeptic.
+- id: leak-hunter
+  name: Leak Hunter
+  condition:
+    type: boss
+    value: B3
+  hint: Clear The Leak.
+- id: cost-aware
+  name: Cost Aware
+  condition:
+    type: boss
+    value: B4
+  hint: Clear The Cost Center.
+- id: immutable
+  name: Immutable
+  condition:
+    type: boss
+    value: B5
+  hint: Clear The Reproducer.
+- id: on-call
+  name: On Call
+  condition:
+    type: boss
+    value: B6
+  hint: Clear The Incident.
+- id: analyst
+  name: The Segment
+  condition:
+    type: boss
+    value: B7
+  hint: Clear The Segment.
+- id: depth-charge
+  name: Depth Charge
+  condition:
+    type: boss
+    value: B8
+  hint: Clear The Depth Charge.
+- id: operator
+  name: Operator
+  condition:
+    type: boss
+    value: B9
+  hint: Clear The Pager.
+- id: reviewer
+  name: Reviewer
+  condition:
+    type: boss
+    value: B10
+  hint: Clear The Reviewer.
+- id: panel
+  name: Panel Cleared
+  condition:
+    type: boss
+    value: B11
+  hint: Clear The Panel.
+- id: boss-slayer
+  name: Boss Slayer
+  condition:
+    type: boss-count
+    value: 4
+  hint: Clear four act bosses.
+- id: all-bosses
+  name: No One Left
+  condition:
+    type: boss-count
+    value: 12
+  hint: Clear every act boss.
+- id: streak-7
+  name: Seven-Day Streak
+  condition:
+    type: streak
+    value: 7
+  hint: Work seven days in a row.
+- id: streak-30
+  name: Thirty-Day Streak
+  condition:
+    type: streak
+    value: 30
+  hint: Work thirty days in a row.
+- id: deep-work-40
+  name: Forty Hours Deep
+  condition:
+    type: hours
+    value: 40
+  hint: Log forty focused hours.
+- id: deep-work-200
+  name: Two Hundred Hours
+  condition:
+    type: hours
+    value: 200
+  hint: Log two hundred focused hours.
+- id: mastery-25
+  name: Twenty-Five Defensible
+  condition:
+    type: mastery-count
+    value: 25
+  hint: Reach your target level on twenty-five concepts.
+- id: mastery-60
+  name: Sixty Defensible
+  condition:
+    type: mastery-count
+    value: 60
+  hint: Reach your target level on sixty concepts.
+- id: polyglot
+  name: Across the Stack
+  condition:
+    type: quest-ids
+    value:
+    - S08
+    - M05
+    - A08
+    - O08
+    - R05
+  hint: Prove S08, M05, A08, O08, and R05.
+- id: shipper
+  name: Shipper
+  condition:
+    type: boss
+    value: B9
+  hint: 'Clear The Pager: the deployment act.'
+- id: scholar
+  name: Scholar
+  condition:
+    type: boss
+    value: B10
+  hint: 'Clear The Reviewer: the research act.'
