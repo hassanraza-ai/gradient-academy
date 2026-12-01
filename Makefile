@@ -1,12 +1,19 @@
 PY ?= python3
 NODE ?= node
 
-.PHONY: all build check test test-py test-js e2e serve clean
+.PHONY: all build check content links test test-py test-js e2e serve clean
 
 all: build check test
 
 build:
 	$(PY) scripts/build.py
+
+content:
+	$(PY) scripts/apply_content.py
+	$(PY) scripts/build.py
+
+links:
+	$(PY) scripts/check_links.py
 
 check:
 	$(PY) scripts/build.py --check

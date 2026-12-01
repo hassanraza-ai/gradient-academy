@@ -1,7 +1,12 @@
 # Gradient Academy v2 — working plan
 
-Status: **shipped in the working tree** (2026-12-01). This file records what
-landed, what changed from the first draft, and what is deliberately deferred.
+Status: **v3 content pass shipped** (2026-12-01). This file records what landed,
+what changed from the first draft, and what is deliberately deferred.
+
+v3 replaced the generated quest prose with hand-authored briefs, inputs,
+deliverables, definitions of done, and four hands-on steps per quest, tied
+resources to the concepts each quest forces, and added a live link checker plus
+build guards against boilerplate.
 
 The v1 app is live. v2 changes the *contract*: a quest is no longer "paste three
 words, get XP". It is a signed, timed, checklist-backed piece of work, and the
@@ -16,8 +21,8 @@ app makes the honest path the specific one.
       (`profile.pledge = { version, at, phrase }`). Imported saves without a
       pledge are stopped at the pledge screen. Settings shows the signature and
       allows re-signing.
-- [x] **Task checklists per quest.** Every quest has 4–8 tasks (`tasks: [{ text,
-      detail }]`). All boxes must be ticked before the completion form opens.
+- [x] **Task checklists per quest.** Every quest has 5–8 tasks (`tasks: [{ text,
+      detail }]`), four of them authored for that quest. All boxes must be ticked before the completion form opens.
       Ticking is stored with a timestamp per task.
 - [x] **Minimum practice time.** Every quest has `min_minutes` (real practice,
       not reading time). A visible countdown ring + digits sits on the quest
@@ -105,7 +110,7 @@ Founding AI Engineer.
 - [x] No fabricated progress in the repo: the shipped save is empty and
       screenshots are labelled demo data.
 
-## 7. Content standard — applied to all 80 projects
+## 7. Content standard — authored for all 80 projects (v3 pass)
 
 A quest is acceptable only if a motivated beginner can answer, from the page
 alone:
@@ -119,10 +124,19 @@ alone:
 7. Where do I learn the missing piece (specific resource + section)?
 8. How long is the minimum real practice?
 
-The build enforces the fields that make those answers present. A manual content
-review of all 80 briefs is still worthwhile; the first pass is generated from
-each quest's existing proof, trap, and concepts, then edited by hand where the
-wording is weak.
+- [x] **All 80 briefs rewritten by hand.** The first pass was generated from each
+      quest's proof, trap, and concepts; the v3 pass replaced every generated
+      brief, inputs list, deliverable, definition of done, and all four hands-on
+      steps with quest-specific prose in `scripts/quest_content.py`.
+- [x] **Resources tied to concepts.** Each quest draws 2–3 sources from the
+      concepts it forces, with the exact chapter or section in `use`. Every quest
+      has at least two free sources; no quest depends on a paid one.
+- [x] **Live link check.** `scripts/check_links.py` checks all 76 unique URLs.
+      Current run: 73 ok, 3 blocked by bot walls (DVC, OWASP, Wikipedia), 0 failed.
+- [x] **Build guards against boilerplate.** A brief under 120 characters, a task
+      under 30, a repeated task or brief, a paid-only resource set, or fewer than
+      five tasks fails the build. `tests/test_build.py` also fails if the YAML
+      drifts from the authored content.
 
 ---
 

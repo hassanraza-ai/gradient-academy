@@ -667,7 +667,7 @@
       <section class="panel quest-page">
         <div class="quest-head">
           <div>
-            <p class="eyebrow">${esc(q.pathway)} · ${esc(q.est)} · ${humanMinutes(minMinutes)} minimum</p>
+            <p class="eyebrow">${esc(q.role || q.pathway)} · ${esc(q.est)} · ${humanMinutes(minMinutes)} minimum</p>
             <h1>${esc(q.title)}</h1>
             <p class="lede">${rich(q.brief || q.mission)}</p>
           </div>

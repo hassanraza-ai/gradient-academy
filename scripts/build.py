@@ -174,6 +174,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
 
     # --- projects --------------------------------------------------------
     projects_per_act: dict[object, int] = {}
+    brief_owners: dict[str, str] = {}
     used_concepts: set[str] = set()
     for project in projects:
         pid = project.get("id")
@@ -189,15 +190,39 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             if not isinstance(project.get(field), list) or not project[field]:
                 err(f"project {pid} needs a non-empty {field} list")
         tasks = project.get("tasks") or []
-        if not 4 <= len(tasks) <= 8:
-            err(f"project {pid} needs 4-8 tasks, found {len(tasks)}")
+        if not 5 <= len(tasks) <= 8:
+            err(f"project {pid} needs 5-8 tasks, found {len(tasks)}")
+        seen_tasks = set()
         for index, task in enumerate(tasks):
             if not isinstance(task, dict) or not str(task.get("text") or "").strip():
                 err(f"project {pid} task {index} needs text")
+                continue
+            text = str(task.get("text")).strip()
+            if len(text) < 30:
+                err(f"project {pid} task {index} is too vague: {text!r}")
+            if text in seen_tasks:
+                err(f"project {pid} repeats a task: {text[:40]!r}")
+            seen_tasks.add(text)
+            if len(str(task.get("detail") or "").strip()) < 20:
+                err(f"project {pid} task {index} needs a detail explaining the check")
+        for field, minimum in (("brief", 120), ("done", 40)):
+            if len(str(project.get(field) or "").strip()) < minimum:
+                err(f"project {pid} {field} is too short to be specific")
+        brief = str(project.get("brief") or "").strip()
+        if brief in brief_owners:
+            err(f"project {pid} reuses the brief from {brief_owners[brief]}")
+        brief_owners[brief] = str(pid)
+        if len(project.get("deliverables") or []) < 2:
+            err(f"project {pid} needs at least two deliverables")
         minutes = project.get("min_minutes")
         if not isinstance(minutes, int) or minutes <= 0:
             err(f"project {pid} needs a positive integer min_minutes")
-        for resource in project.get("resources") or []:
+        resources = project.get("resources") or []
+        if not 2 <= len(resources) <= 4:
+            err(f"project {pid} needs 2-4 resources, found {len(resources)}")
+        if len([r for r in resources if isinstance(r, dict) and r.get("cost") != "paid"]) < 2:
+            err(f"project {pid} needs at least two free resources")
+        for resource in resources:
             if not isinstance(resource, dict):
                 err(f"project {pid} has a malformed resource")
                 continue

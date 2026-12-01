@@ -143,6 +143,54 @@ class BuildTestCase(unittest.TestCase):
             "index.html is stale; run python3 scripts/build.py",
         )
 
+    # ---------------------------------------------------------- authored prose
+
+    def test_curriculum_matches_authored_content(self):
+        import quest_content
+
+        projects = {p["id"]: p for p in self.data["projects"]}
+        self.assertEqual(set(projects), set(quest_content.QUESTS))
+        for qid, entry in quest_content.QUESTS.items():
+            project = projects[qid]
+            self.assertEqual(project["brief"], entry["brief"], qid)
+            self.assertEqual(project["inputs"], entry["inputs"], qid)
+            self.assertEqual(project["deliverables"], entry["deliverables"], qid)
+            self.assertEqual(project["done"], entry["done"], qid)
+            authored = [text for text, _ in entry["steps"]]
+            bodies = [task["text"] for task in project["tasks"]]
+            for text in authored:
+                self.assertIn(text, bodies, f"{qid} lost an authored step")
+            self.assertGreaterEqual(len(project["tasks"]), 5, qid)
+
+    def test_quests_do_not_share_briefs_or_steps(self):
+        briefs = [p["brief"] for p in self.data["projects"]]
+        self.assertEqual(len(briefs), len(set(briefs)), "two quests share a brief")
+        step_counts = {}
+        for project in self.data["projects"]:
+            for task in project["tasks"][1:-1]:
+                step_counts[task["text"]] = step_counts.get(task["text"], 0) + 1
+        repeated = {text: count for text, count in step_counts.items() if count > 1}
+        self.assertEqual(repeated, {}, "hands-on steps are reused across quests")
+
+    def test_vague_task_is_an_error(self):
+        data = copy.deepcopy(self.data)
+        data["projects"][0]["tasks"][1]["text"] = "Do the work"
+        errors, _ = build.validate(data)
+        self.assertTrue(any("too vague" in error for error in errors), errors)
+
+    def test_repeated_brief_is_an_error(self):
+        data = copy.deepcopy(self.data)
+        data["projects"][1]["brief"] = data["projects"][0]["brief"]
+        errors, _ = build.validate(data)
+        self.assertTrue(any("reuses the brief" in error for error in errors), errors)
+
+    def test_paid_only_resources_are_an_error(self):
+        data = copy.deepcopy(self.data)
+        for resource in data["projects"][0]["resources"]:
+            resource["cost"] = "paid"
+        errors, _ = build.validate(data)
+        self.assertTrue(any("two free resources" in error for error in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

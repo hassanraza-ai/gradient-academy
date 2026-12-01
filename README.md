@@ -68,10 +68,13 @@ cleared. Every quest carries:
 | **Brief** | What you build, the inputs, and the trap the quest exists to test |
 | **Deliverables** | The files, commands, and numbers that count as output |
 | **Definition of done** | A runnable check, not an opinion |
-| **Practice checklist** | 4–8 concrete tasks; every box must be ticked |
+| **Practice checklist** | 5–8 concrete tasks; every box must be ticked |
 | **Minimum practice** | Real hands-on minutes, shown as a live countdown ring |
 | **Resources** | 2–4 free-first links, each with the exact chapter or lesson |
 | **Sign-off** | The sentence you say out loud before you record it |
+
+![A quest page: brief, deliverables, definition of done, concepts, checklist,
+practice timer, and free resources](docs/quest.png)
 
 A quest is complete only when the pledge is signed, the role is open, every
 task is ticked, the minimum practice is served, and the spoken declaration is
@@ -178,13 +181,18 @@ Clearing site data deletes the save. Export before you reset.
 
 ## Edit the curriculum
 
-`data/curriculum.yaml` is the single source of truth. `index.html` is generated;
-do not edit it by hand.
+`data/curriculum.yaml` is the single source of truth for the build. The prose
+for each quest (brief, inputs, deliverables, done, steps) is authored in
+`scripts/quest_content.py` and copied into the YAML, so the long text is
+reviewable in one place and the build still has one input file. `index.html` is
+generated; do not edit it by hand.
 
 ```bash
-python3 scripts/build.py           # validate + write index.html
-python3 scripts/build.py --report  # validate only
-python3 scripts/build.py --check   # fail if index.html is stale
+python3 scripts/apply_content.py    # copy authored prose into the YAML
+python3 scripts/build.py            # validate + write index.html
+python3 scripts/build.py --report   # validate only
+python3 scripts/build.py --check    # fail if index.html is stale
+python3 scripts/check_links.py      # network check of every resource URL
 ```
 
 The build refuses to write a dataset with:
@@ -196,9 +204,12 @@ The build refuses to write a dataset with:
 - a profile with no default for a concept group,
 - metadata counts that disagree with the arrays,
 - an act without a role, review questions, portfolio, or role voice,
-- a quest without a brief, inputs, deliverables, 4–8 tasks, a positive
-  `min_minutes`, or at least two free resources,
-- a resource with no `http(s)` URL, title, or use,
+- a quest without a specific brief (120+ chars), inputs, two deliverables, a
+  runnable definition of done, 5–8 tasks with real detail, a positive
+  `min_minutes`, or 2–4 resources of which at least two are free,
+- a task shorter than 30 characters, a repeated task, or a brief copied from
+  another quest,
+- a resource with no `https` URL, title, or use,
 - a concept without a self-test.
 
 A small number of concepts are **ladder-only** (no project forces them). The
@@ -208,12 +219,14 @@ build warns about those instead of failing, and the atlas labels them.
 
 1. Add the entry to `projects:` with `id`, `title`, `act`, `xp`, `est`,
    `concepts`, `shortcut`, `proof`, `mission`, `reward`, `pathway`, `tier`.
-2. Add the v2 contract: `role`, `brief`, `inputs`, `deliverables`, `done`,
-   `tasks` (4–8 with `text` and `detail`), `min_minutes`, and `resources`
-   (2–4 with `type`, `title`, `author`, `url`, `cost`, `use`).
-3. Point every `concepts` id at an existing concept.
+2. Write the quest in `scripts/quest_content.py`: `brief`, `inputs`,
+   `deliverables`, `done`, and four hands-on `steps`. Then run
+   `python3 scripts/apply_content.py`, which adds the role voice, the 5–8 task
+   checklist, the resources for the forced concepts, and `min_minutes`.
+3. Point every `concepts` id at an existing concept with a resource mapping in
+   `CONCEPT_RESOURCES`.
 4. Bump `meta.quest_total` and `meta.xp_total`.
-5. Run `python3 scripts/build.py` and confirm every reference resolves.
+5. Run `python3 scripts/build.py` and `python3 scripts/check_links.py`.
 
 ### Adding a concept
 
@@ -236,15 +249,18 @@ data/
   curriculum.yaml        80 role projects, 12 roles, 88 concepts, badges, ranks
 scripts/
   build.py               validate the dataset, inline everything
+  quest_content.py       authored briefs, steps, and concept resources
+  apply_content.py       copy the authored prose into curriculum.yaml
+  check_links.py         network check of every resource URL
   serve.py               localhost server + browser open
 tests/
   rules.test.js          pledge, tasks, timer, gating, XP, badges, streaks
   store.test.js          sanitising, v1→v2 migration, round-trips, bad imports
   integration.test.js    runs against the built index.html
   browser-e2e.html       real-browser harness: pledge → timer → tasks → reload
-  test_build.py          validator rejections and build determinism
+  test_build.py          validator, authored-content drift, build determinism
   fixtures.js            a tiny synthetic dataset
-Makefile                 build, check, test, serve
+Makefile                 content, build, check, test, links, serve
 start.sh / start.cmd     one-click launchers
 ```
 
@@ -253,9 +269,11 @@ start.sh / start.cmd     one-click launchers
 Requirements: Python 3.10+ with PyYAML, and Node 20+ for the JS tests.
 
 ```bash
+make content   # apply authored quest prose, then rebuild
 make build     # regenerate index.html
 make check     # fail if the artifact is stale
 make test      # python + node test suites
+make links     # network check of the resource URLs (not part of the build)
 make e2e       # headless Chrome: pledge → timer → tasks → sign-off → reload
 make serve     # localhost preview
 ```
