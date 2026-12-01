@@ -98,9 +98,10 @@ Founding AI Engineer.
       concept self-tests.
 - [x] Browser e2e: onboarding → pledge → timer → tasks → served time → sign-off
       → reload → journal. The harness now fails if the title is not `E2E PASS`.
-- [ ] Regenerate all README screenshots. The onboarding shot is current; the
-      dashboard shot still shows v1.
-- [ ] Commit and push; verify GitHub Pages serves the new build.
+- [x] Regenerate all README screenshots. Onboarding and dashboard are current
+      v2 shots, and the dashboard save is labelled demo data.
+- [x] Commit and push; GitHub Pages built `609e777` and the live file carries
+      the pledge, role copy, and v2 quest contract.
 - [x] No fabricated progress in the repo: the shipped save is empty and
       screenshots are labelled demo data.
 
