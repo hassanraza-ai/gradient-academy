@@ -17,6 +17,9 @@
     "finished", "complete", "completed", "proof", "none", "nothing",
   ]);
 
+  const PLEDGE_PHRASE = "I will show my work";
+  const PRACTICE_SEGMENT_CAP_MS = 12 * 60 * 60 * 1000;
+
   const condition = (badge) => badge.condition || {};
 
   function dayNumber(day) {
@@ -108,6 +111,89 @@
 
   function questDone(save, questId) {
     return Boolean(save.progress && save.progress[questId]);
+  }
+
+  /* ------------------------------------------------------------- integrity */
+
+  function pledgeSigned(save) {
+    const pledge = save.profile && save.profile.pledge;
+    return Boolean(pledge && pledge.at && pledge.phrase);
+  }
+
+  /** Minimum real practice in minutes. Falls back to the low end of `est`. */
+  function minMinutes(project) {
+    const explicit = Number(project.min_minutes);
+    if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
+    const est = String(project.est || "");
+    const range = est.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*h/i);
+    if (range) return Math.round(Number(range[1]) * 60);
+    const single = est.match(/(\d+(?:\.\d+)?)\s*h/i);
+    if (single) return Math.round(Number(single[1]) * 60);
+    return 60;
+  }
+
+  function taskMarks(save, questId) {
+    const marks = save.tasks && save.tasks[questId];
+    return Array.isArray(marks) ? marks : [];
+  }
+
+  function tasksDone(data, save, questId) {
+    const project = data.projects.find((p) => p.id === questId);
+    const tasks = (project && project.tasks) || [];
+    if (!tasks.length) return false;
+    const marks = taskMarks(save, questId);
+    return tasks.every((task, index) => Boolean(marks[index]));
+  }
+
+  function practiceMs(save, questId, now) {
+    const record = save.practice && save.practice[questId];
+    if (!record) return 0;
+    const base = Number(record.ms) || 0;
+    if (!record.running || !(Number(record.last) > 0)) return base;
+    const elapsed = Math.min(PRACTICE_SEGMENT_CAP_MS, Math.max(0, (now == null ? Date.now() : now) - Number(record.last)));
+    return base + elapsed;
+  }
+
+  function startPractice(save, questId, now) {
+    save.practice = save.practice || {};
+    const record = save.practice[questId] || { ms: 0, running: false, last: 0 };
+    if (!record.running) {
+      record.running = true;
+      record.last = now == null ? Date.now() : now;
+    }
+    save.practice[questId] = record;
+    return record;
+  }
+
+  function pausePractice(save, questId, now) {
+    save.practice = save.practice || {};
+    const at = now == null ? Date.now() : now;
+    const record = save.practice[questId] || { ms: 0, running: false, last: 0 };
+    record.ms = practiceMs(save, questId, at);
+    record.running = false;
+    record.last = 0;
+    save.practice[questId] = record;
+    return record;
+  }
+
+  /**
+   * The single gate every completion goes through. The UI uses this to explain
+   * the next unmet requirement, and completeQuest/clearBoss use it to refuse.
+   */
+  function completionState(data, save, project, tracks, now) {
+    if (!project) return { ok: false, reason: "unknown", remainingMs: 0 };
+    if (questDone(save, project.id)) return { ok: false, reason: "already", remainingMs: 0 };
+    if (!pledgeSigned(save)) return { ok: false, reason: "pledge", remainingMs: 0 };
+    if (!actUnlocked(data, save, project.act, tracks)) return { ok: false, reason: "locked", remainingMs: 0 };
+    const tasks = project.tasks || [];
+    if (!tasks.length) return { ok: false, reason: "no-tasks", remainingMs: 0 };
+    const marks = taskMarks(save, project.id);
+    const missing = tasks.filter((task, index) => !marks[index]).length;
+    if (missing) return { ok: false, reason: "tasks", missingTasks: missing, remainingMs: 0 };
+    const need = minMinutes(project) * 60000;
+    const served = practiceMs(save, project.id, now);
+    if (served < need) return { ok: false, reason: "time", remainingMs: need - served, servedMs: served, needMs: need };
+    return { ok: true, reason: "ready", servedMs: served, needMs: need };
   }
 
   function questAvailable(data, save, project, tracks) {
@@ -268,33 +354,53 @@
     return { current, best: Math.max(s.best || 0, current), last: day };
   }
 
-  function completeQuest(data, save, questId, proof, tracks, now) {
+  function completeQuest(data, save, questId, declaration, tracks, now, note) {
     const project = data.projects.find((p) => p.id === questId);
     if (!project) return { ok: false, error: `Unknown quest ${questId}.` };
-    if (questDone(save, questId)) return { ok: false, error: `${questId} is already proven.` };
+    if (questDone(save, questId)) return { ok: false, error: `${questId} is already signed off.` };
+    if (!pledgeSigned(save)) return { ok: false, error: "Sign the honesty pledge before banking any quest." };
     if (!actUnlocked(data, save, project.act, tracks)) {
-      return { ok: false, error: `${questId} is locked: clear the previous act first.` };
+      return { ok: false, error: `${questId} is locked: clear the previous role review first.` };
     }
-    const error = validateProof(proof);
-    if (error) return { ok: false, error };
+    const tasks = project.tasks || [];
+    if (!tasks.length) return { ok: false, error: `${questId} has no task checklist yet; the content upgrade is incomplete.` };
+    if (!tasksDone(data, save, questId)) {
+      return { ok: false, error: "Tick every task before you sign off." };
+    }
+    const need = minMinutes(project) * 60000;
+    const served = practiceMs(save, questId, now);
+    if (served < need) {
+      const left = Math.ceil((need - served) / 60000);
+      return { ok: false, error: `Minimum practice is ${minMinutes(project)} min; ${left} min left on the timer.` };
+    }
+    const text = String(declaration || "").trim();
+    if (!text) return { ok: false, error: "Say the completion sentence out loud, then tick the box." };
     const day = today(now);
-    save.progress[questId] = { at: day, proof: String(proof).trim() };
+    const entry = { at: day, declaration: text.slice(0, 2000) };
+    const cleanedNote = String(note || "").trim();
+    if (cleanedNote) entry.note = cleanedNote.slice(0, 1000);
+    save.progress[questId] = entry;
+    pausePractice(save, questId, now);
     save.streak = touchStreak(save.streak, day);
     const badges = syncBadges(data, save, tracks);
     return { ok: true, xp: project.xp, badges, day };
   }
 
-  function clearBoss(data, save, bossId, proof, tracks, now) {
+  function clearBoss(data, save, bossId, declaration, tracks, now, note) {
     const boss = bossById(data, bossId);
-    if (!boss) return { ok: false, error: `Unknown boss ${bossId}.` };
+    if (!boss) return { ok: false, error: `Unknown review ${bossId}.` };
     if (save.bosses && save.bosses[bossId]) return { ok: false, error: `${bossId} is already cleared.` };
+    if (!pledgeSigned(save)) return { ok: false, error: "Sign the honesty pledge before clearing a review." };
     if (!bossAvailable(data, save, boss, tracks)) {
-      return { ok: false, error: `${bossId} is locked: prove the act's core quests first.` };
+      return { ok: false, error: `${bossId} is locked: sign off the act's core quests first.` };
     }
-    const error = validateProof(proof);
-    if (error) return { ok: false, error };
+    const text = String(declaration || "").trim();
+    if (!text) return { ok: false, error: "Say the review sentence out loud, then tick the box." };
     const day = today(now);
-    save.bosses[bossId] = { at: day, proof: String(proof).trim() };
+    const entry = { at: day, declaration: text.slice(0, 2000) };
+    const cleanedNote = String(note || "").trim();
+    if (cleanedNote) entry.note = cleanedNote.slice(0, 1000);
+    save.bosses[bossId] = entry;
     save.streak = touchStreak(save.streak, day);
     const badges = syncBadges(data, save, tracks);
     return { ok: true, xp: boss.xp, badges, day };
@@ -340,24 +446,33 @@
     bossForAct,
     clearBoss,
     completeQuest,
+    completionState,
     conceptTarget,
     coverage,
     isCoreQuest,
     logSession,
     masteryCount,
     masteryLevel,
+    minMinutes,
     nextQuest,
+    pausePractice,
     pendingBoss,
+    pledgeSigned,
+    practiceMs,
     profileTarget,
     questAvailable,
     questDone,
     questTarget,
     rankFor,
+    startPractice,
     streakStrip,
     syncBadges,
+    taskMarks,
+    tasksDone,
     today,
     totalXP,
     touchStreak,
     validateProof,
+    PLEDGE_PHRASE,
   };
 });

@@ -9,6 +9,24 @@ const { makeData } = require("./fixtures.js");
 
 const TRACKS = ["eng"];
 
+function sign(save) {
+  save.profile.pledge = { version: 2, at: "2026-03-01", phrase: R.PLEDGE_PHRASE };
+  return save;
+}
+
+function ready(data, save, id) {
+  sign(save);
+  const project = data.projects.find((p) => p.id === id);
+  save.tasks[id] = project.tasks.map(() => "2026-03-01");
+  save.practice[id] = { ms: R.minMinutes(project) * 60000, running: false, last: 0 };
+  return save;
+}
+
+function finish(data, save, id) {
+  ready(data, save, id);
+  return R.completeQuest(data, save, id, `Ran ${id}; the check passed.`, TRACKS, new Date(2026, 2, 1, 12));
+}
+
 function memory() {
   const map = new Map();
   return {
@@ -22,7 +40,7 @@ describe("default save", () => {
   test("has a stable shape and sensible fallbacks", () => {
     const data = makeData();
     const save = S.defaultSave(data, "  Ada  ", TRACKS);
-    assert.equal(save.version, 1);
+    assert.equal(save.version, 2);
     assert.equal(save.profile.name, "Ada");
     assert.deepEqual(save.profile.tracks, TRACKS);
     assert.match(save.profile.started, /^\d{4}-\d{2}-\d{2}$/);
@@ -78,8 +96,9 @@ describe("sanitize", () => {
     assert.match(clean.profile.started, /^\d{4}-\d{2}-\d{2}$/);
 
     assert.deepEqual(Object.keys(clean.progress).sort(), ["E1", "P1"]);
-    assert.equal(clean.progress.P1.proof, "Ran it.");
-    assert.equal(clean.progress.E1.proof.length, 2000);
+    assert.equal(clean.progress.P1.declaration, "Ran it.");
+    assert.equal(clean.progress.P1.legacy, true);
+    assert.equal(clean.progress.E1.declaration.length, 2000);
 
     assert.deepEqual(Object.keys(clean.bosses), ["B0"]);
 
@@ -116,13 +135,14 @@ describe("load and persist", () => {
     assert.equal(empty.fresh, true);
     assert.equal(R.totalXP(data, empty.state), 0);
 
-    R.completeQuest(data, empty.state, "P1", "Ran make test; 27 passed.", TRACKS);
+    finish(data, empty.state, "P1");
     S.persist(data, empty.state, storage);
+
 
     const loaded = S.load(data, storage);
     assert.equal(loaded.fresh, false);
     assert.ok(loaded.state.progress.P1);
-    assert.equal(loaded.state.progress.P1.proof, "Ran make test; 27 passed.");
+    assert.equal(loaded.state.progress.P1.declaration, "Ran P1; the check passed.");
     assert.equal(R.totalXP(data, loaded.state), 10);
   });
 
@@ -175,7 +195,7 @@ describe("import and export", () => {
     assert.equal(S.importJSON(data, JSON.stringify({ hello: "world" })).ok, false);
 
     const save = S.defaultSave(data, "Ada", TRACKS);
-    R.completeQuest(data, save, "P1", "Ran make test; 27 passed.", TRACKS);
+    finish(data, save, "P1");
     const round = S.importJSON(data, S.exportJSON(save));
     assert.equal(round.ok, true);
     assert.equal(round.state.profile.name, "Ada");

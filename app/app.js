@@ -37,7 +37,8 @@
     R.syncBadges(DATA, save, save.profile.tracks);
     S.persist(DATA, save);
   }
-  const ui = { flash: null, mapFilter: "all" };
+  const ui = { flash: null, mapFilter: "all", onboardStep: 1, draft: null, showAllActs: false };
+  let ticker = null;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -59,6 +60,99 @@
   const trackShort = (id) => TRACK_SHORT[id] || trackName(id);
   const trackList = () => tracks().map(trackName).join(" + ");
   const plural = (n, word, pluralWord) => `${n} ${n === 1 ? word : pluralWord || word + "s"}`;
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+  }
+
+  /** 90 -> "1 h 30 min", 45 -> "45 min". */
+  function humanMinutes(minutes) {
+    const total = Math.max(0, Math.round(minutes));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    if (!h) return `${m} min`;
+    return m ? `${h} h ${m} min` : `${h} h`;
+  }
+
+  /** Remaining practice as h:mm:ss or mm:ss. */
+  function humanClock(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+  }
+
+  function questResources(project) {
+    const seen = new Set();
+    const out = [];
+    const add = (resource) => {
+      if (!resource || !resource.url || seen.has(resource.url)) return;
+      seen.add(resource.url);
+      out.push(resource);
+    };
+    for (const cid of project.concepts || []) {
+      const concept = CONCEPTS.get(cid);
+      for (const resource of (concept && concept.resources) || []) add(resource);
+    }
+    for (const resource of project.resources || []) add(resource);
+    return out.slice(0, 5);
+  }
+
+  function resourceList(project) {
+    const resources = questResources(project);
+    if (!resources.length) {
+      return `<p class="muted small">No resources mapped yet. The quest brief is the source of truth; the content pass will attach free-first reading here.</p>`;
+    }
+    return `<ul class="resources">${resources.map((r) => {
+      const cost = r.cost === "paid" ? `<span class="cost paid">PAID</span>` : r.cost === "freemium" ? `<span class="cost">freemium</span>` : `<span class="cost free">free</span>`;
+      return `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>${cost}<span class="res-meta">${esc(r.type || "reading")}${r.author ? ` · ${esc(r.author)}` : ""}${r.use ? ` · ${esc(r.use)}` : ""}</span></li>`;
+    }).join("")}</ul>`;
+  }
+
+  function questDeclaration(project) {
+    return `I, ${save.profile.name}, completed ${project.id} — ${project.title}. I did every task, I served at least ${humanMinutes(R.minMinutes(project))}, and the result is my own.`;
+  }
+
+  function bossDeclaration(boss) {
+    return `I, ${save.profile.name}, cleared ${boss.id} — ${boss.name}. I answered the review honestly, and the work behind it is mine.`;
+  }
+
+  function pledgeCard(mode) {
+    const onboarding = mode === "onboarding";
+    const commitments = [
+      "I tick a task only after I actually did it, not while planning to do it.",
+      "I do not start the clock and walk away; the minutes are practice, not presence.",
+      "I say the completion sentence out loud before I sign it.",
+      "If I skip or fake something, I write that in the note instead of hiding it.",
+    ];
+    return `
+      <div class="onboard pledge-screen">
+        <div class="onboard-inner">
+          <div class="brand big"><span class="brand-mark">GA</span><span class="brand-text"><strong>Gradient Academy</strong><small>Baseline Labs</small></span></div>
+          <p class="eyebrow">Before the first quest</p>
+          <h1>The work is the point. The record is only worth what you put in it.</h1>
+          <p class="lede">This app runs on your machine and trusts you. There is no account, no server, and no way for it to check what you did. That is exactly why the next screen is a signature, not a checkbox.</p>
+          <ol class="pledge-list">${commitments.map((line) => `<li>${esc(line)}</li>`).join("")}</ol>
+          <form data-form="${onboarding ? "pledge-onboard" : "pledge"}">
+            <label class="field">
+              <span>Type the line to sign</span>
+              <input type="text" name="phrase" autocomplete="off" spellcheck="false" placeholder="${esc(R.PLEDGE_PHRASE)}" required>
+              <small class="fine">Exact words: <strong>${esc(R.PLEDGE_PHRASE)}</strong></small>
+            </label>
+            <label class="tiny-check pledge-check">
+              <input type="checkbox" name="understand" required>
+              <span>I understand Gradient Academy cannot verify me. This record is only worth the honesty I put into it.</span>
+            </label>
+            <div class="onboard-actions">
+              <button class="btn primary big" type="submit">Sign and ${onboarding ? "begin" : "continue"} ${icon("arrow", 18)}</button>
+              ${onboarding ? `<button class="btn ghost" type="button" data-action="pledge-back">Back</button>` : ""}
+              <p class="fine">Your signature is stored only in this browser, with the date and the exact phrase.</p>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
 
   function months() {
     return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -227,6 +321,7 @@
   /* ------------------------------------------------------------- onboarding */
 
   function renderOnboarding() {
+    if (ui.onboardStep === 2) return pledgeCard("onboarding");
     const cards = DATA.profiles.map((p) => {
       const on = DATA.meta.default_tracks.includes(p.id);
       return `
@@ -244,7 +339,7 @@
           <div class="brand big"><span class="brand-mark">GA</span><span class="brand-text"><strong>Gradient Academy</strong><small>Baseline Labs</small></span></div>
           <p class="eyebrow">A build-first academy</p>
           <h1>Learn AI by shipping it.</h1>
-          <p class="lede">Eighty projects, twelve act reviews, eighty-eight concepts. Pick the profile you are becoming; the map, the bosses, and the coverage page adapt to it. Everything runs offline in this one file.</p>
+          <p class="lede">Eighty projects, twelve role reviews, eighty-eight concepts. Pick the profile you are becoming; the map, the reviews, and the ledger adapt to it. Everything runs offline in this one file. Before you start, you will sign one honesty pledge.</p>
           <form data-form="begin" class="onboard-form">
             <label class="field">
               <span>What should the lab call you?</span>
@@ -255,7 +350,7 @@
               <div class="track-grid">${cards}</div>
             </fieldset>
             <div class="onboard-actions">
-              <button class="btn primary big" type="submit">Begin the descent ${icon("arrow", 18)}</button>
+              <button class="btn primary big" type="submit">Continue to the pledge ${icon("arrow", 18)}</button>
               <p class="fine">No account, no network, no telemetry. Your progress stays in this browser and you can export it any time.</p>
             </div>
           </form>
@@ -292,19 +387,19 @@
 
     let continueCard;
     if (!nextUp) {
-      continueCard = `<div class="continue-empty"><strong>The core path is clear.</strong><p class="muted">Every quest on your tracks is proven. Revisit the atlas, take an elective, or export the save and start a second pass on a new dataset.</p><a class="btn" href="#/atlas">Open the atlas ${icon("arrow", 16)}</a></div>`;
+      continueCard = `<div class="continue-empty"><strong>The core path is clear.</strong><p class="muted">Every quest on your tracks is signed off. Revisit the atlas, take an elective, or export the save and start a second pass on a new dataset.</p><a class="btn" href="#/atlas">Open the atlas ${icon("arrow", 16)}</a></div>`;
     } else if (nextUp.kind === "boss") {
       const b = nextUp.item;
       continueCard = `
-        <p class="eyebrow">Act review ready</p>
+        <p class="eyebrow">Role review ready</p>
         <h2>${esc(b.name)}</h2>
         <p class="muted">${esc(b.brief)}</p>
-        <div class="meta-row"><span class="tag amber">Boss</span><span class="tag">${b.xp} XP</span><span class="tag">Act ${b.act}</span></div>
+        <div class="meta-row"><span class="tag amber">Boss</span><span class="tag">${b.xp} XP</span><span class="tag">Role ${b.act}</span></div>
         <a class="btn primary" href="#/boss/${b.id}">Face the review ${icon("arrow", 16)}</a>`;
     } else {
       const q = nextUp.item;
       continueCard = `
-        <p class="eyebrow">Next quest · ${esc(ACTS.get(q.act).name)}</p>
+        <p class="eyebrow">Next quest · ${esc(ACTS.get(q.act).role || ACTS.get(q.act).name)}</p>
         <h2>${esc(q.title)}</h2>
         <p class="muted">${rich(q.mission)}</p>
         <div class="meta-row"><span class="tag lime">${q.xp} XP</span><span class="tag">${esc(q.est)}</span><span class="tag">${q.concepts.length} concepts</span></div>
@@ -320,7 +415,7 @@
       return `
         <a class="act-row ${status}" href="#/map">
           <span class="act-num">${String(act.id).padStart(2, "0")}</span>
-          <span class="act-name"><strong>${esc(act.name)}</strong><small>${esc(act.subtitle)}</small></span>
+          <span class="act-name"><strong>${esc(act.role || act.name)}</strong><small>${esc(act.subtitle)}</small></span>
           <span class="act-progress">${p.skipped ? "elective" : `${p.done}/${p.total}`}</span>
           ${progressBar(p.done, p.total || 1)}
           <span class="act-mark">${status === "cleared" ? icon("check", 16) : status === "locked" ? icon("lock", 14) : ""}</span>
@@ -331,7 +426,7 @@
       ? recent.map((e) => `
           <li><span class="tag ${e.kind === "boss" ? "amber" : e.kind === "session" ? "" : "lime"}">${e.kind}</span>
           <span class="grow">${esc(e.title)}</span><time>${prettyDay(e.day)}</time></li>`).join("")
-      : `<li class="empty">Nothing yet. Prove S01 and this fills in.</li>`;
+      : `<li class="empty">Nothing yet. Sign off S01 and this fills in.</li>`;
 
     return `
       <section class="hero panel">
@@ -367,7 +462,7 @@
       </div>
 
       <section class="panel">
-        <div class="panel-head"><h2>Acts</h2><span class="muted">${DATA.acts.length} acts · ${DATA.meta.quest_total} quests</span></div>
+        <div class="panel-head"><h2>Roles</h2><span class="muted">${DATA.acts.length} roles · ${DATA.meta.quest_total} quests</span></div>
         <div class="act-list">${actRows}</div>
       </section>
 
@@ -381,7 +476,7 @@
 
   function renderMap() {
     const filter = ui.mapFilter;
-    const sections = DATA.acts.map((act) => {
+    const built = DATA.acts.map((act) => {
       const status = actStatus(act);
       const progress = R.actProgress(DATA, save, act.id, tracks());
       const boss = R.bossForAct(DATA, act.id);
@@ -392,8 +487,8 @@
         if (filter === "elective") return !core;
         return true;
       });
-      if (filter !== "all" && visible.length === 0) return "";
-      const cards = visible.map((p) => {
+      if (filter !== "all" && visible.length === 0) return null;
+      const card = (p) => {
         const st = statusOf(p);
         const core = R.isCoreQuest(DATA, p, tracks());
         return `
@@ -403,7 +498,12 @@
             <strong>${esc(p.title)}</strong>
             <span class="qmeta">${p.xp} XP · ${p.concepts.length} concepts${core ? "" : " · elective"}</span>
           </a>`;
-      }).join("");
+      };
+      const open = visible.filter((p) => statusOf(p) !== "done");
+      const done = visible.filter((p) => statusOf(p) === "done");
+      const cards = `${open.length ? `<div class="qgrid">${open.map(card).join("")}</div>` : ""}
+        ${done.length ? `<details class="qdone" ${open.length ? "" : "open"}><summary>${icon("check", 14)} Completed in this role · ${done.length}</summary><div class="qgrid">${done.map(card).join("")}</div></details>` : ""}
+        ${!open.length && !done.length ? `<p class="muted">No ${filter} quests in this role on your tracks.</p>` : ""}`;
       const bossSt = progress.bossCleared
         ? "cleared"
         : progress.skipped
@@ -413,12 +513,12 @@
         : R.bossAvailable(DATA, save, boss, tracks())
         ? "ready"
         : "waiting";
-      return `
-        <section class="act ${status}" id="act-${act.id}">
+      const html = `
+        <section class="act ${status} ${status === "cleared" && !ui.showAllActs ? "compact" : ""}" id="act-${act.id}">
           <div class="act-head">
             <div class="act-id">${String(act.id).padStart(2, "0")}</div>
             <div class="act-title">
-              <h2>${esc(act.name)} ${status === "locked" ? icon("lock", 15) : ""}</h2>
+              <h2>${esc(act.role || act.name)} ${status === "locked" ? icon("lock", 15) : ""}</h2>
               <p>${esc(act.subtitle)}</p>
             </div>
             <div class="act-meter">
@@ -427,23 +527,39 @@
             </div>
           </div>
           <p class="act-intro">${esc(act.intro)}</p>
-          <div class="qgrid">${cards || `<p class="muted">No ${filter} quests in this act on your tracks.</p>`}</div>
+          ${cards}
           <a class="boss-gate ${bossSt}" href="#/boss/${boss.id}">
             <span class="boss-glyph">${progress.bossCleared ? icon("check", 16) : icon("lock", 14)}</span>
-            <span><strong>${esc(boss.name)}</strong><small>${progress.bossCleared ? "Cleared" : progress.skipped ? "Not required on your tracks" : bossSt === "ready" ? "Review unlocked" : bossSt === "locked" ? "Locked until the previous act clears" : "Prove the act's core quests"}</small></span>
+            <span><strong>${esc(boss.name)}</strong><small>${progress.bossCleared ? "Cleared" : progress.skipped ? "Not required on your tracks" : bossSt === "ready" ? "Review unlocked" : bossSt === "locked" ? "Locked until the previous role clears" : "Sign off the role's core quests"}</small></span>
             <span class="tag amber">${boss.xp} XP</span>
           </a>
         </section>`;
-    }).join("");
+      return { act, status, html };
+    }).filter(Boolean);
+
+    const cleared = built.filter((item) => item.status === "cleared");
+    const live = built.filter((item) => item.status !== "cleared");
+    const sections = ui.showAllActs ? built.map((item) => item.html).join("") : live.map((item) => item.html).join("");
+    const clearedBlock = !ui.showAllActs && cleared.length
+      ? `<section class="done-roles">
+           <details><summary>${icon("check", 14)} Cleared roles · ${cleared.length}</summary>
+             <div class="done-role-list">${cleared.map((item) => `<a href="#/map/act-${item.act.id}" class="done-role"><span>${String(item.act.id).padStart(2, "0")}</span><strong>${esc(item.act.role || item.act.name)}</strong><small>review cleared</small></a>`).join("")}</div>
+           </details>
+         </section>`
+      : "";
 
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Campaign</p><h1>Twelve acts, one descent</h1><p class="lede">Every act is a lane of projects and one review. Clear the review to open the next act. Electives are optional; the bosses only ask for the quests on your tracks.</p></div>
+        <div><p class="eyebrow">Campaign</p><h1>Twelve roles, one portfolio</h1><p class="lede">Each role has its own briefs and one review. Sign off the role's core quests, then face the review to open the next role. Completed quests sink to the bottom of their role; cleared roles fold away.</p></div>
         <div class="segmented" role="group" aria-label="Filter quests">
           ${["all", "core", "elective"].map((f) => `<button class="${filter === f ? "on" : ""}" data-action="map-filter" data-filter="${f}" type="button">${f === "all" ? "All quests" : f === "core" ? "My tracks" : "Electives"}</button>`).join("")}
         </div>
       </div>
-      <div class="acts">${sections}</div>`;
+      <div class="map-tools">
+        ${cleared.length ? `<button class="btn ghost small" data-action="show-all-acts" type="button">${ui.showAllActs ? "Hide cleared roles" : `Show all ${DATA.acts.length} roles`}</button>` : ""}
+        <span class="muted small">${R.totalXP(DATA, save)} XP banked · ${save.badges.length} badges</span>
+      </div>
+      <div class="acts">${sections}${clearedBlock}</div>`;
   }
 
   /* ------------------------------------------------------------------- quest */
@@ -454,7 +570,6 @@
     const act = ACTS.get(q.act);
     const done = R.questDone(save, id);
     const st = statusOf(q);
-    const boss = R.bossForAct(DATA, q.act);
     const core = R.isCoreQuest(DATA, q, tracks());
     const conceptRows = q.concepts.map((cid) => {
       const c = CONCEPTS.get(cid) || { name: cid, group: "", why: "" };
@@ -462,55 +577,126 @@
       return `<li><div><strong>${esc(c.name)}</strong><small>${esc(c.group)}</small><p>${rich(c.why)}</p></div><span class="levels">${esc(levels)}</span></li>`;
     }).join("");
 
-    let body;
+    const minMinutes = R.minMinutes(q);
+    const needMs = minMinutes * 60000;
+    const servedMs = R.practiceMs(save, q.id);
+    const record = (save.practice && save.practice[q.id]) || {};
+    const running = Boolean(record.running);
+    const remainingMs = Math.max(0, needMs - servedMs);
+    const pct = needMs > 0 ? Math.min(100, Math.round((servedMs / needMs) * 100)) : 100;
+    const tasks = q.tasks || [];
+    const marks = R.taskMarks(save, q.id);
+    const gate = R.completionState(DATA, save, q, tracks());
+    const timeDone = remainingMs === 0;
+    const tasksLeft = tasks.filter((task, index) => !marks[index]).length;
+
+    let timerNote;
+    if (done) timerNote = "Finished. The clock is closed.";
+    else if (!record.ms && !running) timerNote = "The clock has not started.";
+    else if (running) timerNote = "Counting now. Pause it if you leave.";
+    else if (!timeDone) timerNote = `Paused with ${humanMinutes(remainingMs / 60000)} left.`;
+    else timerNote = "Minimum served. You may sign off when the tasks are ticked.";
+
+    const timerCard = `
+      <div class="timer ${running ? "running" : ""} ${timeDone ? "served" : ""}">
+        <div class="timer-ring" style="--pct:${pct}" data-timer-ring>
+          <span data-timer-digits>${timeDone ? "0:00" : humanClock(remainingMs)}</span>
+          <small>${timeDone ? "served" : "left"}</small>
+        </div>
+        <div class="timer-copy">
+          <p class="eyebrow">Minimum practice · ${humanMinutes(minMinutes)}</p>
+          <strong>${esc(timerNote)}</strong>
+          <p class="muted small">Practice means hands on the artifact: typing, running, measuring, fixing. Reading the brief is not the clock. Wall-clock time with pause; it survives a reload.</p>
+          ${done ? "" : `<div class="timer-actions">
+            ${running
+              ? `<button class="btn" type="button" data-action="timer-pause" data-id="${q.id}">Pause</button>`
+              : `<button class="btn ${timeDone ? "ghost" : "primary"}" type="button" data-action="timer-start" data-id="${q.id}">${record.ms ? "Resume practice" : "Start practice"}</button>`}
+            <span class="timer-total">${humanMinutes(servedMs / 60000)} served${timeDone ? " · minimum met" : ""}</span>
+          </div>`}
+        </div>
+      </div>`;
+
+    const taskList = tasks.length
+      ? `<ol class="tasklist">${tasks.map((task, index) => `
+          <li class="${marks[index] ? "done" : ""}">
+            <label class="task-check">
+              <input type="checkbox" data-action="task" data-id="${q.id}" data-index="${index}" ${marks[index] ? "checked" : ""} ${done ? "disabled" : ""}>
+              <span class="task-mark">${icon("check", 14)}</span>
+              <span class="task-text"><strong>${esc(task.text)}</strong>${task.detail ? `<small>${rich(task.detail)}</small>` : ""}</span>
+            </label>
+          </li>`).join("")}</ol>`
+      : `<div class="locked-note">${icon("spark", 18)}<div><strong>Checklist not written yet</strong><p>This quest is still on the v1 brief. The v2 content pass will attach its concrete tasks, time and resources. Completion stays closed until then, on purpose.</p></div></div>`;
+
+    let declaration;
     if (done) {
       const entry = save.progress[id];
-      body = `<div class="proven"><span class="big-check">${icon("check", 22)}</span><div><strong>Proven ${prettyDay(entry.at)}</strong><p>${esc(entry.proof)}</p></div></div>`;
-    } else if (st === "locked") {
-      const prev = DATA.acts[DATA.acts.findIndex((a) => a.id === q.act) - 1];
-      const gate = prev ? R.bossForAct(DATA, prev.id) : null;
-      body = `<div class="locked-note">${icon("lock", 18)}<div><strong>Locked</strong><p>Clear ${esc(gate ? gate.name : "the previous act")} to open this act. The review asks for the act's core quests, not every elective.</p><a class="btn ghost" href="#/boss/${gate ? gate.id : ""}">See the gate</a></div></div>`;
-    } else {
-      body = `
-        <form class="proof-form" data-form="quest" data-id="${q.id}">
-          <label class="field">
-            <span>Paste the proof</span>
-            <textarea name="proof" rows="4" required minlength="12" placeholder="What you ran, and the number or artefact it produced."></textarea>
-          </label>
-          <div class="form-foot">
-            <p class="fine">${rich(q.proof)}</p>
-            <button class="btn primary" type="submit">Bank ${q.xp} XP ${icon("arrow", 16)}</button>
+      declaration = `<div class="proven"><span class="big-check">${icon("check", 22)}</span><div><strong>Signed ${prettyDay(entry.at)}</strong><p>${esc(entry.declaration)}</p>${entry.note ? `<p class="muted small">${esc(entry.note)}</p>` : ""}</div></div>`;
+    } else if (gate.ok) {
+      const statement = questDeclaration(q);
+      declaration = `
+        <form class="declare" data-form="quest" data-id="${q.id}">
+          <p class="eyebrow">The sign-off</p>
+          <blockquote class="declaration" data-declaration>${esc(statement)}</blockquote>
+          <div class="declare-actions">
+            <button class="btn ghost small" type="button" data-action="speak" data-id="${q.id}">Read it to me</button>
+            <span class="muted small">Say it out loud yourself before you tick the box.</span>
           </div>
+          <label class="field">
+            <span>Note for the journal (optional)</span>
+            <textarea name="note" rows="2" maxlength="1000" placeholder="What you produced, and anything you skipped or would do differently."></textarea>
+          </label>
+          <label class="tiny-check pledge-check">
+            <input type="checkbox" name="confirm" required>
+            <span>I said that sentence out loud, every task is true, and the minimum time was real practice.</span>
+          </label>
+          <button class="btn primary" type="submit">Sign off · ${q.xp} XP ${icon("arrow", 16)}</button>
         </form>`;
+    } else {
+      const reasons = {
+        tasks: `Tick ${plural(tasksLeft, "task")} first.`,
+        time: `${humanMinutes(remainingMs / 60000)} of minimum practice left on the clock.`,
+        "no-tasks": "This quest has no checklist yet, so completion is closed.",
+        pledge: "Sign the honesty pledge first.",
+        locked: "Clear the previous role review to open this act.",
+      };
+      declaration = `<div class="declare-locked">${icon("lock", 18)}<div><strong>Sign-off locked</strong><p>${esc(reasons[gate.reason] || "Finish the checklist and the timer.")}</p><p class="fine">${tasks.length - tasksLeft}/${tasks.length} tasks ticked · ${Math.round(pct)}% of the minimum time served</p></div></div>`;
     }
 
     return `
-      <nav class="crumbs"><a href="#/map">Campaign</a><span>/</span><a href="#/map/act-${act.id}">Act ${act.id} · ${esc(act.name)}</a><span>/</span><span>${q.id}</span></nav>
+      <nav class="crumbs"><a href="#/map">Campaign</a><span>/</span><a href="#/map/act-${act.id}">Role ${act.id} · ${esc(act.role || act.name)}</a><span>/</span><span>${q.id}</span></nav>
       <section class="panel quest-page">
         <div class="quest-head">
           <div>
-            <p class="eyebrow">${esc(q.pathway)} · ${esc(q.est)}</p>
+            <p class="eyebrow">${esc(q.pathway)} · ${esc(q.est)} · ${humanMinutes(minMinutes)} minimum</p>
             <h1>${esc(q.title)}</h1>
-            <p class="lede">${rich(q.mission)}</p>
+            <p class="lede">${rich(q.brief || q.mission)}</p>
           </div>
           <div class="quest-badges">
             <span class="tag lime">${q.xp} XP</span>
             <span class="tag ${core ? "" : "amber"}">${core ? "core" : "elective"}</span>
-            ${done ? `<span class="tag done">proven</span>` : ""}
+            ${done ? `<span class="tag done">signed</span>` : ""}
           </div>
         </div>
         <div class="quest-grid">
           <div>
+            <h2 class="section-title">What you produce</h2>
+            ${q.deliverables && q.deliverables.length
+              ? `<ul class="deliverables">${q.deliverables.map((d) => `<li>${rich(d)}</li>`).join("")}</ul>`
+              : `<p class="muted small">Deliverables are being written in the v2 content pass.</p>`}
+            ${q.done ? `<div class="done-check"><span class="eyebrow">Definition of done</span><p>${rich(q.done)}</p></div>` : ""}
             <h2 class="section-title">Concepts forced</h2>
             <ul class="concept-list">${conceptRows}</ul>
+            <h2 class="section-title">Practice checklist</h2>
+            ${taskList}
           </div>
           <aside class="quest-side">
             <div class="side-block"><span class="eyebrow">The curse</span><p>${rich(q.shortcut)}</p></div>
-            <div class="side-block"><span class="eyebrow">Proof gate</span><p>${rich(q.proof)}</p></div>
             <div class="side-block"><span class="eyebrow">Loot</span><p>${rich(q.reward)}</p></div>
+            <div class="side-block"><span class="eyebrow">Resources · free first</span>${resourceList(q)}</div>
           </aside>
         </div>
-        <div class="quest-body">${body}</div>
+        ${timerCard}
+        <div class="quest-body">${declaration}</div>
       </section>`;
   }
 
@@ -531,36 +717,43 @@
     let body;
     if (cleared) {
       const entry = save.bosses[id];
-      body = `<div class="proven"><span class="big-check">${icon("check", 22)}</span><div><strong>Cleared ${prettyDay(entry.at)}</strong><p>${esc(entry.proof)}</p></div></div>`;
+      body = `<div class="proven"><span class="big-check">${icon("check", 22)}</span><div><strong>Cleared ${prettyDay(entry.at)}</strong><p>${esc(entry.declaration)}</p></div></div>`;
     } else if (core.length === 0) {
       body = `<div class="locked-note">${icon("spark", 18)}<div><strong>Optional review</strong><p>This act has no core quests on your tracks, so the review is not required and does not gate the next act. Take an elective in this act if you want the seal.</p><a class="btn ghost" href="#/map/act-${act.id}">Back to the act</a></div></div>`;
     } else if (!available) {
-      body = `<div class="locked-note">${icon("lock", 18)}<div><strong>Not yet</strong><p>Prove every core quest in this act first. Electives do not gate the review.</p></div></div>`;
+      body = `<div class="locked-note">${icon("lock", 18)}<div><strong>Not yet</strong><p>Sign off every core quest in this role first. Electives do not gate the review.</p></div></div>`;
     } else {
       body = `
-        <form class="proof-form" data-form="boss" data-id="${id}">
-          <label class="field">
-            <span>Paste the review evidence</span>
-            <textarea name="proof" rows="5" required minlength="12" placeholder="The artefacts, the numbers, and the answer you gave when a number changed."></textarea>
-          </label>
-          <div class="form-foot">
-            <p class="fine">${rich(boss.proof)}</p>
-            <button class="btn primary" type="submit">Clear ${esc(boss.name)} · ${boss.xp} XP ${icon("arrow", 16)}</button>
+        <form class="declare" data-form="boss" data-id="${id}">
+          <p class="eyebrow">The review sign-off</p>
+          <blockquote class="declaration" data-declaration>${esc(bossDeclaration(boss))}</blockquote>
+          <div class="declare-actions">
+            <button class="btn ghost small" type="button" data-action="speak" data-id="${id}">Read it to me</button>
+            <span class="muted small">Answer the review questions out loud first. The checkbox is a signature, not a shortcut.</span>
           </div>
+          <label class="field">
+            <span>Note for the journal (optional)</span>
+            <textarea name="note" rows="2" maxlength="1000" placeholder="The artefact you brought, the weakest answer you gave, what you would fix next."></textarea>
+          </label>
+          <label class="tiny-check pledge-check">
+            <input type="checkbox" name="confirm" required>
+            <span>I answered every review question out loud, honestly, and the work behind this seal is mine.</span>
+          </label>
+          <button class="btn primary" type="submit">Clear ${esc(boss.name)} · ${boss.xp} XP ${icon("arrow", 16)}</button>
         </form>`;
     }
 
     return `
-      <nav class="crumbs"><a href="#/map">Campaign</a><span>/</span><span>Act ${act.id}</span><span>/</span><span>${esc(boss.name)}</span></nav>
+      <nav class="crumbs"><a href="#/map">Campaign</a><span>/</span><span>Role ${act.id}</span><span>/</span><span>${esc(boss.name)}</span></nav>
       <section class="panel boss-page">
-        <p class="eyebrow">Act ${act.id} review · ${esc(act.name)}</p>
+        <p class="eyebrow">Role ${act.id} review · ${esc(act.role || act.name)}</p>
         <h1>${esc(boss.name)}</h1>
         <p class="lede">${rich(boss.brief)}</p>
         <div class="boss-grid">
           <div>
             <h2 class="section-title">The checklist the reviewer uses</h2>
             <ul class="checklist">${checklist}</ul>
-            <p class="fine">The review is a conversation, not a quiz. Bring the artefact; the proof field is where you record what happened, not a promise.</p>
+            <p class="fine">The review is a conversation, not a quiz. Bring the artefact; the note field is where you record what happened, not a promise.</p>
           </div>
           <aside class="quest-side">
             <div class="side-block"><span class="eyebrow">Reward</span><p>${boss.xp} XP and the act seal.</p></div>
@@ -583,14 +776,21 @@
       const forced = FORCED.get(c.id) || [];
       const reached = target > 0 && level >= target;
       const levels = tracks().map((t) => `${trackShort(t)} L${R.profileTarget(DATA, t, c)}`).join(" · ");
+      const doneForced = forced.filter((pid) => R.questDone(save, pid)).length;
+      const suggested = doneForced ? Math.min(4, doneForced + 1) : 0;
+      const selfTest = c.self_test || `${c.why} Then name the last project where you did this without notes.`;
+      const reviewIds = [...new Set(forced.map((pid) => (PROJECTS.get(pid) || {}).act))]
+        .map((actId) => R.bossForAct(DATA, actId))
+        .filter(Boolean);
       return `
-        <article class="concept ${reached ? "reached" : ""}" data-concept="${c.id}" data-name="${esc((c.name + " " + c.id + " " + c.group + " " + c.why).toLowerCase())}" data-group="${esc(c.group)}" data-below="${reached ? "0" : "1"}">
+        <article class="concept ${reached ? "reached" : ""}" data-concept="${c.id}" data-name="${esc((c.name + " " + c.id + " " + c.group + " " + c.why + " " + selfTest).toLowerCase())}" data-group="${esc(c.group)}" data-below="${reached ? "0" : "1"}">
           <div class="c-head">
             <div><strong>${esc(c.name)}</strong><code>${c.id}</code><span class="tag">${esc(c.group)}</span></div>
             <div class="c-target">target <b>${target ? "L" + target : "—"}</b></div>
           </div>
           <p class="c-why">${esc(c.why)}</p>
-          <div class="c-meta"><span>${esc(levels)}</span><span>${plural(forced.length, "project")} ${forced.length === 1 ? "forces" : "force"} this</span></div>
+          <div class="self-test"><span class="eyebrow">60-second self-test</span><p>${esc(selfTest)}</p></div>
+          <div class="c-meta"><span>${esc(levels)}</span><span>${plural(forced.length, "project")} ${forced.length === 1 ? "forces" : "force"} this</span>${suggested > level ? `<button class="text-link" type="button" data-action="mastery" data-cid="${c.id}" data-level="${suggested}">Work suggests L${suggested} · accept</button>` : ""}</div>
           <div class="mastery" role="group" aria-label="Mastery level for ${esc(c.name)}">
             ${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="${level === n ? "on" : ""}" data-action="mastery" data-cid="${c.id}" data-level="${n}" title="L${n}">L${n}</button>`).join("")}
           </div>
@@ -598,15 +798,19 @@
             <span>Re-test:</span>
             ${[["d3", "day 3"], ["d10", "day 10"], ["d30", "day 30"]].map(([key, label]) => `<label class="tiny-check"><input type="checkbox" data-action="retest" data-cid="${c.id}" data-key="${key}" ${entry[key] ? "checked" : ""}><span>${label}</span></label>`).join("")}
           </div>
-          <details class="forced"><summary>Forced by ${plural(forced.length, "project")}</summary><p>${forced.map((pid) => `<a href="#/quest/${pid}">${pid} ${esc(PROJECTS.get(pid).title)}</a>`).join("<br>") || "Ladder build only."}</p></details>
+          <details class="forced"><summary>Taught by ${plural(forced.length, "project")}</summary><p>${forced.map((pid) => `<a href="#/quest/${pid}">${pid} ${esc(PROJECTS.get(pid).title)}</a>`).join("<br>") || "Ladder build only."}</p><p class="probed">Probed in: ${reviewIds.map((boss) => `<a href="#/boss/${boss.id}">${esc(boss.name)}</a>`).join(" · ") || "no review on your tracks."}</p></details>
         </article>`;
     }).join("");
 
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Concept atlas</p><h1>${cov.reached} of ${cov.targeted} at target</h1><p class="lede">Mastery is not a checkbox. L2 means you can do it on a new dataset without notes; L3 means you can defend the choice. Set your level honestly, then re-test at day 3, 10, and 30.</p></div>
+        <div><p class="eyebrow">Concept atlas · retention ledger</p><h1>${cov.reached} of ${cov.targeted} at target</h1><p class="lede">Quests prove you shipped it once. The atlas records whether the idea survived. Set the level you can defend cold, then re-test at day 3, 10, and 30.</p></div>
         <div class="atlas-score">${coverageRing(cov.pct)}<span id="cov-pct-label">${cov.reached}/${cov.targeted} concepts</span></div>
       </div>
+      <section class="atlas-why panel">
+        <strong>Why this page exists</strong>
+        <p>A project can be finished by following steps. That is not the same as being able to use the idea on a new dataset, defend a choice, or teach it. L2 means you can do it without notes; L3 means you can defend it under questions; L4 means you can extend it or teach it. The self-test is the evidence; the buttons only record your honest answer.</p>
+      </section>
       <div class="filters panel">
         <label class="search"><span class="sr">Search concepts</span><input type="search" id="atlas-search" placeholder="Search 88 concepts…" autocomplete="off"></label>
         <label class="select"><span class="sr">Filter by group</span><select id="atlas-group"><option value="all">All groups</option>${groups.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("")}</select></label>
@@ -642,11 +846,11 @@
     const events = [];
     for (const [id, entry] of Object.entries(save.progress)) {
       const p = PROJECTS.get(id);
-      if (p && entry && entry.at) events.push({ kind: "quest", day: entry.at, title: `${id} · ${p.title}`, proof: entry.proof, xp: p.xp });
+      if (p && entry && entry.at) events.push({ kind: "quest", day: entry.at, title: `${id} · ${p.title}`, proof: entry.declaration, note: entry.note, xp: p.xp });
     }
     for (const [id, entry] of Object.entries(save.bosses)) {
       const b = BOSSES.get(id);
-      if (b && entry && entry.at) events.push({ kind: "boss", day: entry.at, title: `${id} · ${b.name}`, proof: entry.proof, xp: b.xp });
+      if (b && entry && entry.at) events.push({ kind: "boss", day: entry.at, title: `${id} · ${b.name}`, proof: entry.declaration, note: entry.note, xp: b.xp });
     }
     for (const entry of save.log || []) {
       events.push({ kind: "session", day: entry.day, title: entry.note || "Work session", hours: entry.hours });
@@ -663,15 +867,16 @@
             <div class="event-main">
               <div class="event-head"><strong>${esc(e.title)}</strong><time>${prettyDay(e.day)}</time></div>
               ${e.proof ? `<p class="event-proof">${esc(e.proof)}</p>` : ""}
+              ${e.note ? `<p class="muted small">${esc(e.note)}</p>` : ""}
               ${e.kind === "session" ? `<p class="muted small">${e.hours} h logged</p>` : ""}
             </div>
             <span class="tag ${e.kind === "boss" ? "amber" : e.kind === "session" ? "" : "lime"}">${e.kind === "quest" ? `+${e.xp} XP` : e.kind === "boss" ? `+${e.xp} XP` : `${e.hours} h`}</span>
           </li>`).join("")
-      : `<li class="empty">No activity yet. Your first proof starts the record.</li>`;
+      : `<li class="empty">No activity yet. Your first sign-off starts the record.</li>`;
 
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Journal</p><h1>The record</h1><p class="lede">Proofs, reviews, and sessions. Export it before you reset, and keep the JSON with the repo it describes.</p></div>
+        <div><p class="eyebrow">Journal</p><h1>The record</h1><p class="lede">Sign-offs, reviews, and sessions. Export it before you reset, and keep the JSON with the repo it describes.</p></div>
         <div class="head-actions">
           <button class="btn" data-action="export" type="button">${icon("export", 16)} Export save</button>
           <label class="btn ghost file-btn">${icon("import", 16)} Import<input type="file" id="import-file" accept="application/json,.json" hidden></label>
@@ -686,11 +891,11 @@
             <label class="field grow"><span>Note</span><input type="text" name="note" maxlength="200" placeholder="What moved?"></label>
             <button class="btn primary" type="submit">Log</button>
           </form>
-          <p class="fine">A session keeps the streak but awards no XP. XP comes only from proof gates.</p>
+          <p class="fine">A session keeps the streak but awards no XP. XP comes only from signed-off work.</p>
         </section>
         <section class="panel">
           <div class="panel-head"><h2>Export / import</h2></div>
-          <p class="muted">The save is plain JSON: proofs, mastery levels, re-tests, streak, hours. No account and no server. Import replaces the current save after validation.</p>
+          <p class="muted">The save is plain JSON: sign-offs, notes, tasks, practice time, mastery, re-tests, streak, hours. No account and no server. Import replaces the current save after validation.</p>
           <div class="head-actions"><button class="btn" data-action="export" type="button">Download JSON</button><label class="btn ghost file-btn">Choose file<input type="file" id="import-file-2" accept="application/json,.json" hidden></label></div>
         </section>
       </div>
@@ -720,7 +925,7 @@
       </article>`;
     }).join("");
     return `
-      <div class="page-head"><div><p class="eyebrow">Trophies</p><h1>${esc(current.title)}</h1><p class="lede">${xp} XP banked. Ranks are cumulative; badges are derived from proofs, hours, streaks, and mastery. Neither can be bought.</p></div></div>
+      <div class="page-head"><div><p class="eyebrow">Trophies</p><h1>${esc(current.title)}</h1><p class="lede">${xp} XP banked. Ranks are cumulative; badges are derived from sign-offs, hours, streaks, and mastery. Neither can be bought.</p></div></div>
       <div class="grid-2">
         <section class="panel"><div class="panel-head"><h2>Ranks</h2><span class="muted">${DATA.ranks.length} steps</span></div><ol class="ranks">${ranks}</ol></section>
         <section class="panel"><div class="panel-head"><h2>Badges</h2><span class="muted">${save.badges.length}/${DATA.badges.length}</span></div><div class="badge-grid">${badges}</div></section>
@@ -729,8 +934,8 @@
 
   function conditionText(c) {
     if (!c) return "";
-    if (c.type === "quest-count") return `Prove ${c.value} quests`;
-    if (c.type === "quest-ids") return `Prove ${c.value.join(", ")}`;
+    if (c.type === "quest-count") return `Sign off ${c.value} quests`;
+    if (c.type === "quest-ids") return `Sign off ${c.value.join(", ")}`;
     if (c.type === "boss") return `Clear ${c.value}`;
     if (c.type === "boss-count") return `Clear ${c.value} bosses`;
     if (c.type === "streak") return `${c.value}-day streak`;
@@ -748,6 +953,7 @@
         <input type="checkbox" name="track" value="${p.id}" ${tracks().includes(p.id) ? "checked" : ""}>
         <span><strong>${esc(p.name)}</strong><small>${esc(p.who)}</small></span>
       </label>`).join("");
+    const pledge = save.profile.pledge;
     return `
       <div class="page-head"><div><p class="eyebrow">Settings</p><h1>Your lab</h1><p class="lede">Everything here is local. There is no account, no sync, and no request leaving this file.</p></div></div>
       <div class="grid-2">
@@ -756,12 +962,27 @@
           <form data-form="profile" class="stack">
             <label class="field"><span>Name</span><input type="text" name="name" maxlength="60" value="${esc(save.profile.name)}"></label>
             <fieldset class="tracks"><legend>Tracks</legend><div class="track-lines">${tracksHtml}</div></fieldset>
-            <p class="fine">The tracks decide which quests are core, which bosses are required, and which mastery targets the atlas measures. Pick at least one.</p>
+            <p class="fine">The tracks decide which quests are core, which reviews are required, and which mastery targets the atlas measures. Pick at least one.</p>
             <button class="btn primary" type="submit">Save profile</button>
           </form>
         </section>
         <section class="panel">
-          <h2>Display</h2>
+          <h2>Honesty pledge</h2>
+          ${pledge
+            ? `<p class="muted">Signed <strong>${prettyDay(pledge.at)}</strong>: <em>“${esc(pledge.phrase)}”</em>. The date is part of the record.</p>
+               <p class="fine">Re-sign if your habits drifted. The old date is replaced, so export the save first if you want the original.</p>
+               <form data-form="pledge" class="stack">
+                 <label class="field"><span>Type the line again to re-sign</span><input type="text" name="phrase" autocomplete="off" spellcheck="false" placeholder="${esc(R.PLEDGE_PHRASE)}" required></label>
+                 <label class="tiny-check pledge-check"><input type="checkbox" name="understand" required><span>I still understand the app cannot verify me.</span></label>
+                 <button class="btn" type="submit">Re-sign today</button>
+               </form>`
+            : `<p class="muted">No pledge on this save. Sign one before any quest can be signed off.</p>
+               <form data-form="pledge" class="stack">
+                 <label class="field"><span>Type the line to sign</span><input type="text" name="phrase" autocomplete="off" spellcheck="false" placeholder="${esc(R.PLEDGE_PHRASE)}" required></label>
+                 <label class="tiny-check pledge-check"><input type="checkbox" name="understand" required><span>I understand the app cannot verify me.</span></label>
+                 <button class="btn primary" type="submit">Sign the pledge</button>
+               </form>`}
+          <h2 class="spaced">Display</h2>
           <div class="stack">
             <label class="switch"><input type="checkbox" data-action="theme-check" ${save.settings.theme === "dark" ? "checked" : ""}> <span>Dark console</span></label>
             <label class="switch"><input type="checkbox" data-action="motion-check" ${save.settings.reducedMotion ? "checked" : ""}> <span>Reduce motion</span></label>
@@ -772,7 +993,7 @@
             <button class="btn" data-action="export" type="button">${icon("export", 16)} Export save</button>
             <label class="btn ghost file-btn">${icon("import", 16)} Import save<input type="file" id="import-file-3" accept="application/json,.json" hidden></label>
             <button class="btn danger" data-action="reset" type="button">Reset everything</button>
-            <p class="fine">Reset wipes proofs, mastery, streaks, and hours in this browser. Export first if you want a copy.</p>
+            <p class="fine">Reset wipes sign-offs, mastery, streaks, and hours in this browser. Export first if you want a copy.</p>
           </div>
         </section>
       </div>
@@ -780,7 +1001,7 @@
         <h2>About the data</h2>
         <div class="about-grid">
           <div><strong>${DATA.meta.quest_total}</strong><span>quests</span></div>
-          <div><strong>${DATA.meta.boss_total}</strong><span>act reviews</span></div>
+          <div><strong>${DATA.meta.boss_total}</strong><span>role reviews</span></div>
           <div><strong>${DATA.meta.concept_total}</strong><span>concepts</span></div>
           <div><strong>${DATA.meta.xp_total}</strong><span>XP available</span></div>
           <div><strong>${DATA.acts.length}</strong><span>acts</span></div>
@@ -802,6 +1023,10 @@
     applyTheme();
     if (fresh) {
       document.body.innerHTML = renderOnboarding();
+      return;
+    }
+    if (!R.pledgeSigned(save)) {
+      document.body.innerHTML = pledgeCard("settings");
       return;
     }
     const route = parseRoute();
@@ -829,6 +1054,37 @@
       const target = document.getElementById(route.arg);
       if (target) target.scrollIntoView({ block: "start", behavior: save.settings.reducedMotion ? "auto" : "smooth" });
     }
+    armTicker();
+  }
+
+  /** Keep the visible countdown honest without re-rendering the page. */
+  function armTicker() {
+    if (ticker) clearInterval(ticker);
+    ticker = null;
+    const route = parseRoute();
+    if (route.page !== "quest") return;
+    const q = PROJECTS.get(route.arg);
+    const record = q && save.practice[q.id];
+    if (!q || !record || !record.running) return;
+    const need = R.minMinutes(q) * 60000;
+    const update = () => {
+      const served = R.practiceMs(save, q.id);
+      const left = Math.max(0, need - served);
+      const digits = $("[data-timer-digits]");
+      const ring = $("[data-timer-ring]");
+      if (digits) digits.textContent = humanClock(left);
+      if (ring) ring.style.setProperty("--pct", need > 0 ? Math.min(100, Math.round((served / need) * 100)) : 100);
+      if (left === 0) {
+        if (ticker) clearInterval(ticker);
+        ticker = null;
+        R.pausePractice(save, q.id);
+        persist();
+        render();
+        toast("Minimum practice served. Finish the checklist, then sign off.", "success");
+      }
+    };
+    update();
+    ticker = setInterval(update, 1000);
   }
 
   /* --------------------------------------------------------------- handlers */
@@ -850,6 +1106,42 @@
     if (!target) return;
     const action = target.dataset.action;
 
+    if (action === "pledge-back") {
+      ui.onboardStep = 1;
+      render();
+      return;
+    }
+    if (action === "show-all-acts") {
+      ui.showAllActs = !ui.showAllActs;
+      render();
+      return;
+    }
+    if (action === "timer-start") {
+      const id = target.dataset.id;
+      R.startPractice(save, id);
+      persist();
+      render();
+      return;
+    }
+    if (action === "timer-pause") {
+      const id = target.dataset.id;
+      R.pausePractice(save, id);
+      persist();
+      render();
+      return;
+    }
+    if (action === "speak") {
+      const text = (target.closest("form") || document).querySelector("[data-declaration]");
+      const sentence = text ? text.textContent : "";
+      if (!sentence) return;
+      if (!("speechSynthesis" in window)) {
+        toast("This browser has no speech engine. Read it yourself.", "error");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(sentence));
+      return;
+    }
     if (action === "map-filter") {
       ui.mapFilter = target.dataset.filter;
       render();
@@ -896,7 +1188,7 @@
       return;
     }
     if (action === "reset") {
-      if (!window.confirm("Wipe every proof, mastery level, streak, and logged hour in this browser?")) return;
+      if (!window.confirm("Wipe every sign-off, task tick, practice record, mastery level, streak, and logged hour in this browser?")) return;
       save = S.reset(DATA, "Learner", DATA.meta.default_tracks);
       S.persist(DATA, save);
       fresh = true;
@@ -907,6 +1199,19 @@
 
   document.addEventListener("change", (event) => {
     const target = event.target;
+    if (target.dataset.action === "task") {
+      const id = target.dataset.id;
+      const index = Number(target.dataset.index);
+      const marks = R.taskMarks(save, id).slice();
+      while (marks.length <= index) marks.push(null);
+      marks[index] = target.checked ? R.today() : null;
+      save.tasks[id] = marks;
+      persist();
+      const row = target.closest("li");
+      if (row) row.classList.toggle("done", target.checked);
+      if (R.tasksDone(DATA, save, id) || $(".declare")) render();
+      return;
+    }
     if (target.matches('input[name="track"]')) {
       const card = target.closest(".track-card");
       if (card) card.classList.toggle("on", target.checked);
@@ -970,17 +1275,54 @@
         toast("Pick at least one track.", "error");
         return;
       }
-      save = S.defaultSave(DATA, name || "Learner", chosen);
-      S.persist(DATA, save);
-      fresh = false;
-      location.hash = "#/dashboard";
+      ui.draft = { name: name || "Learner", tracks: chosen };
+      ui.onboardStep = 2;
       render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    if (kind === "pledge-onboard" || kind === "pledge") {
+      const phrase = String(data.get("phrase") || "").trim();
+      const understand = data.get("understand");
+      if (phrase !== R.PLEDGE_PHRASE) {
+        toast(`Type the exact line: ${R.PLEDGE_PHRASE}`, "error");
+        return;
+      }
+      if (!understand) {
+        toast("Tick the acknowledgement before signing.", "error");
+        return;
+      }
+      if (kind === "pledge-onboard") {
+        const draft = ui.draft || { name: "Learner", tracks: DATA.meta.default_tracks };
+        save = S.defaultSave(DATA, draft.name, draft.tracks);
+        save.profile.pledge = { version: S.SAVE_VERSION, at: R.today(), phrase };
+        S.persist(DATA, save);
+        fresh = false;
+        ui.draft = null;
+        ui.onboardStep = 1;
+        location.hash = "#/dashboard";
+        render();
+        window.scrollTo({ top: 0, behavior: "auto" });
+        toast("Pledge signed. Start with S01.", "success");
+        return;
+      }
+      save.profile.pledge = { version: S.SAVE_VERSION, at: R.today(), phrase };
+      persist();
+      render();
+      toast("Pledge re-signed for today.");
       return;
     }
 
     if (kind === "quest") {
       const id = form.dataset.id;
-      const result = R.completeQuest(DATA, save, id, data.get("proof"), tracks());
+      const q = PROJECTS.get(id);
+      if (!q) return;
+      if (!data.get("confirm")) {
+        toast("Tick the sign-off box after you say the sentence.", "error");
+        return;
+      }
+      const result = R.completeQuest(DATA, save, id, questDeclaration(q), tracks(), null, data.get("note"));
       if (!result.ok) {
         toast(result.error, "error");
         return;
@@ -988,13 +1330,19 @@
       persist();
       render();
       window.scrollTo({ top: 0, behavior: save.settings.reducedMotion ? "auto" : "smooth" });
-      toast(`+${result.xp} XP · ${id} proven`, "success");
+      toast(`+${result.xp} XP · ${id} signed off`, "success");
       return;
     }
 
     if (kind === "boss") {
       const id = form.dataset.id;
-      const result = R.clearBoss(DATA, save, id, data.get("proof"), tracks());
+      const boss = BOSSES.get(id);
+      if (!boss) return;
+      if (!data.get("confirm")) {
+        toast("Tick the review sign-off box after you answer out loud.", "error");
+        return;
+      }
+      const result = R.clearBoss(DATA, save, id, bossDeclaration(boss), tracks(), null, data.get("note"));
       if (!result.ok) {
         toast(result.error, "error");
         return;

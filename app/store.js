@@ -13,6 +13,7 @@
 
   const DAY = /^\d{4}-\d{2}-\d{2}$/;
   const THEMES = new Set(["dark", "light"]);
+  const SAVE_VERSION = 2;
 
   function memoryStorage() {
     const map = new Map();
@@ -35,13 +36,16 @@
 
   function defaultSave(data, name, tracks) {
     return {
-      version: 1,
+      version: SAVE_VERSION,
       profile: {
         name: String(name || "Learner").trim().slice(0, 60) || "Learner",
         tracks: tracks && tracks.length ? tracks.slice() : data.meta.default_tracks.slice(),
         started: new Date().toISOString().slice(0, 10),
+        pledge: null,
       },
       progress: {},
+      tasks: {},
+      practice: {},
       bosses: {},
       mastery: {},
       badges: [],
@@ -58,12 +62,50 @@
     return Math.min(max, Math.max(min, Math.round(n)));
   }
 
+  function cleanPledge(pledge) {
+    if (!pledge || typeof pledge !== "object") return null;
+    const at = DAY.test(String(pledge.at || "")) ? String(pledge.at) : null;
+    const phrase = String(pledge.phrase || "").trim().slice(0, 120);
+    if (!at || !phrase) return null;
+    return { version: asInt(pledge.version, 1, 1, 99), at, phrase };
+  }
+
   function cleanEntry(entry) {
     if (!entry || typeof entry !== "object") return null;
     const at = DAY.test(String(entry.at || "")) ? String(entry.at) : null;
-    const proof = String(entry.proof || "").trim();
-    if (!at || !proof) return null;
-    return { at, proof: proof.slice(0, 2000) };
+    // v1 saves carry `proof`; v2 carries the spoken `declaration`.
+    const declaration = String(entry.declaration || entry.proof || "").trim();
+    if (!at || !declaration) return null;
+    const out = { at, declaration: declaration.slice(0, 2000) };
+    const note = String(entry.note || "").trim();
+    if (note) out.note = note.slice(0, 2000);
+    if (entry.legacy || (!entry.declaration && entry.proof)) out.legacy = true;
+    return out;
+  }
+
+  function cleanTasks(src, projectIds) {
+    const out = {};
+    for (const [id, marks] of Object.entries(src || {})) {
+      if (!projectIds.has(id) || !Array.isArray(marks)) continue;
+      const day = marks.map((value) => (DAY.test(String(value || "")) ? String(value) : null));
+      if (day.some(Boolean)) out[id] = day.slice(0, 40);
+    }
+    return out;
+  }
+
+  function cleanPractice(src, projectIds) {
+    const out = {};
+    for (const [id, record] of Object.entries(src || {})) {
+      if (!projectIds.has(id) || !record || typeof record !== "object") continue;
+      const ms = Math.max(0, Math.min(1000 * 60 * 60 * 24 * 365, Number(record.ms) || 0));
+      const last = Number(record.last);
+      out[id] = {
+        ms: Math.round(ms),
+        running: Boolean(record.running) && Number.isFinite(last) && last > 0,
+        last: Number.isFinite(last) && last > 0 ? Math.round(last) : 0,
+      };
+    }
+    return out;
   }
 
   function sanitize(data, raw) {
@@ -74,13 +116,16 @@
       ? profile.tracks.filter((id) => data.profiles.some((p) => p.id === id))
       : [];
     const out = {
-      version: 1,
+      version: SAVE_VERSION,
       profile: {
         name: String(profile.name || base.profile.name).trim().slice(0, 60) || "Learner",
         tracks: tracks.length ? tracks : base.profile.tracks,
         started: DAY.test(String(profile.started || "")) ? String(profile.started) : base.profile.started,
+        pledge: cleanPledge(profile.pledge),
       },
       progress: {},
+      tasks: {},
+      practice: {},
       bosses: {},
       mastery: {},
       badges: [],
@@ -96,6 +141,9 @@
       const clean = cleanEntry(entry);
       if (clean) out.progress[id] = clean;
     }
+    out.tasks = cleanTasks(src.tasks, projectIds);
+    out.practice = cleanPractice(src.practice, projectIds);
+
     const bossIds = new Set(data.bosses.map((b) => b.id));
     for (const [id, entry] of Object.entries(src.bosses || {})) {
       if (!bossIds.has(id)) continue;
@@ -184,5 +232,6 @@
     persist,
     reset,
     sanitize,
+    SAVE_VERSION,
   };
 });

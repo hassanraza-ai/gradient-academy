@@ -5,13 +5,17 @@ researchers** rather than course collectors.
 
 One HTML file. Double-click it. No account, no server, no install, no telemetry.
 
-- **80 projects** across 12 acts, each with a proof gate the app refuses to fake
-- **12 act reviews** (bosses) that only unlock when the act's core work is proven
-- **88 concepts** with a mastery scale from L0 (recognise) to L4 (extend and teach)
+- **80 projects** across **12 job-role acts**, each with a checklist, a practice
+  timer, and a spoken sign-off
+- **A signed honesty pledge** before the first quest; imported saves must sign too
+- **12 role reviews** that only unlock when the role's core work is signed off
+- **88 concepts** with a 60-second self-test and a mastery scale from L0
+  (recognise) to L4 (extend and teach)
 - **27 badges**, 9 ranks, 6,030 XP, and a spaced re-test ritual at day 3 / 10 / 30
+- **Free-first resources** on every quest, with the exact section to use
 - Three selectable tracks: **AI Engineer**, **Analyst**, **Researcher**
 
-> The curriculum is the point. XP is only a receipt.
+> The work is the point. XP is only a receipt.
 
 ![Gradient Academy onboarding with three track choices](docs/onboarding.png)
 
@@ -49,56 +53,81 @@ If GitHub Pages is enabled for this repository, the same file is available at
 
 ## How it works
 
-Two layers, one save file.
+Three layers, one save file.
 
 ### 1. The campaign
 
-![The dashboard: rank, XP, coverage, next quest, and act progress](docs/dashboard.png)
+![The dashboard: rank, XP, coverage, next quest, and role progress](docs/dashboard.png)
 
-Twelve acts, each a lane of projects plus one review. A quest is only playable
-when its act is open, and an act only opens when the previous review is cleared.
-Every quest carries:
+Twelve roles, each a lane of projects plus one review. A quest is only playable
+when its role is open, and a role only opens when the previous review is
+cleared. Every quest carries:
 
 | Field | Meaning |
 |---|---|
-| **Concepts forced** | The ideas the project cannot be finished without |
-| **The curse** | The shortcut you are not allowed to take |
-| **Proof gate** | The artifact or number that counts as done |
-| **Loot** | What you can now defend |
+| **Brief** | What you build, the inputs, and the trap the quest exists to test |
+| **Deliverables** | The files, commands, and numbers that count as output |
+| **Definition of done** | A runnable check, not an opinion |
+| **Practice checklist** | 4–8 concrete tasks; every box must be ticked |
+| **Minimum practice** | Real hands-on minutes, shown as a live countdown ring |
+| **Resources** | 2–4 free-first links, each with the exact chapter or lesson |
+| **Sign-off** | The sentence you say out loud before you record it |
 
-The proof field is validated: placeholders like `done`, `ok`, or `n/a` are
-rejected, and so is anything under three words. XP is recomputed from proofs,
-never stored as a mutable counter.
+A quest is complete only when the pledge is signed, the role is open, every
+task is ticked, the minimum practice is served, and the spoken declaration is
+confirmed. The UI names the next unmet requirement instead of showing a generic
+error. Completed quests sink to the bottom of their role, and cleared roles fold
+into a drawer so the active work stays near the top.
 
-Acts:
+### 2. The honesty contract
 
-| # | Act | What it settles |
+The app runs offline and cannot verify your work. It does not pretend otherwise.
+Instead it makes the honest path specific:
+
+- an explicit pledge with a typed phrase and a stored date,
+- a checklist that is only useful if you did the tasks,
+- a wall-clock timer with pause, stored across reloads,
+- a completion sentence with your name, the quest id, and the minimum time,
+- a journal note for what you skipped or would do differently.
+
+Lying is still possible. It is now deliberate, dated, and visible in the record
+you export.
+
+### 3. Roles
+
+| # | Role | What it ships |
 |---|---|---|
-| 00 | Boot Camp | A repo someone else can run |
-| 01 | Number Sense | Vectors, uncertainty, and a real table |
-| 02 | The First Model | Beat a baseline honestly |
-| 03 | The Pipeline | Preprocessing that cannot see the future |
-| 04 | The Verdict | Metrics, costs, and honest uncertainty |
-| 05 | The Machine Room | Experiments that reproduce |
-| 06 | The Port | Serve it, log it, notice when it breaks |
-| 07 | The Analyst's Table | Decisions that survive scrutiny |
-| 08 | The Deep End | Gradients, attention, and evals |
-| 09 | The Control Room | Ship it, watch it, roll it back |
-| 10 | The Lab | Reproduce, ablate, and write it down |
-| 11 | The Vault | One system, defended |
+| 00 | Foundations Engineer | A reproducible repo, a shell/notebook workflow, a one-command analysis template |
+| 01 | Data Analyst | Hand-checked NumPy, a coverage simulation, a cleaned table with decision plots |
+| 02 | Applied ML Engineer | Classification and regression baselines, error analysis, a model card |
+| 03 | Data/Feature Engineer | A leak-proof pipeline, a feature bake-off, a slice report |
+| 04 | Evaluation Engineer | Cost-sensitive thresholds, time-aware validation, an error playbook |
+| 05 | Experimentation Engineer | Seeded runs, budgeted search, checkpoint/resume evidence |
+| 06 | ML Service Engineer | A validated API, batch/online parity, prediction logs |
+| 07 | Decision Scientist | Pre-registered comparisons, causal caution, a decision memo |
+| 08 | Deep Learning Engineer | Autograd to attention, trained models, an eval harness |
+| 09 | MLOps Engineer | Packages, CI, containers, SLOs, drift, rollback, threat model |
+| 10 | Research Engineer | An annotated paper, a reproduction, ablations, a public report |
+| 11 | Founding AI Engineer | One system built, evaluated, shipped, and defended end to end |
 
-### 2. The concept atlas
+Each role has its own review questions, portfolio target, project briefs, and
+resources. The project sets are the same lanes as v1, so saves and progression
+survive.
 
-Every project forces at least one concept. The atlas shows, per concept:
+### 4. The concept atlas
+
+Every project forces at least one concept. The atlas is the **retention ledger**:
+it records whether an idea survived after the project. For each concept it shows:
 
 - your **target level** on each selected track,
-- the projects that force it,
-- your **self-assessed level** (L0–L4),
+- the projects that teach it,
+- a **60-second self-test** you answer without notes,
+- a suggested level from completed work that you must confirm,
 - three **re-test checkboxes** for day 3, day 10, and day 30.
 
-Mastery is deliberately self-reported. The app can verify that you wrote a
-proof; it cannot verify that you understand backprop. The re-tests are the
-honesty mechanism: if you cannot redo it cold, lower the level.
+Mastery is deliberately self-reported. The app can record that you signed off a
+quest; it cannot verify that you understand backprop. The self-test and re-tests
+are the honesty mechanism: if you cannot redo it cold, lower the level.
 
 ### Tracks
 
@@ -117,16 +146,18 @@ adapt.
 
 ### Progress rules
 
-- XP comes **only** from quest proofs and act reviews. Logged sessions keep the
-  streak but award no XP.
-- A review requires every **core** quest in its act on your tracks. Electives
+- XP comes **only** from quest sign-offs and role reviews. Logged sessions keep
+  the streak but award no XP.
+- A quest requires the pledge, every task, the minimum practice, and the
+  declaration. There is no free-text proof to game.
+- A review requires every **core** quest in its role on your tracks. Electives
   never gate a review.
-- If an act has no core quests on your tracks, it is skipped rather than
-  blocked, and the next act opens.
+- If a role has no core quests on your tracks, it is skipped rather than blocked,
+  and the next role opens.
 - Streaks are per calendar day, advance by one, reset after a missed day, and
   keep the best run.
-- Badges are derived from the save every time it changes. They cannot be
-  bought, edited, or imported as earned without the underlying proof.
+- Badges are derived from the save every time it changes. They cannot be bought,
+  edited, or imported as earned without the underlying signed work.
 
 ---
 
@@ -135,8 +166,9 @@ adapt.
 - Everything lives in `localStorage` under `gradient-academy-save-v1`.
 - There is no network request in the app. Search the built file for `fetch` or
   `XMLHttpRequest`; there are none.
-- **Export** writes a plain JSON file: proofs, mastery, re-tests, streak, hours.
-  **Import** validates it before replacing anything.
+- **Export** writes a plain JSON file: sign-offs, notes, task ticks, practice
+  records, mastery, re-tests, streak, hours. **Import** validates it before
+  replacing anything.
 - The repository contains no name, email, location, or account identifier. The
   app asks only for a display name, and you can leave it blank.
 
@@ -162,7 +194,12 @@ The build refuses to write a dataset with:
 - a non-increasing rank ladder or a first rank above 0 XP,
 - a badge condition the engine cannot evaluate,
 - a profile with no default for a concept group,
-- metadata counts that disagree with the arrays.
+- metadata counts that disagree with the arrays,
+- an act without a role, review questions, portfolio, or role voice,
+- a quest without a brief, inputs, deliverables, 4–8 tasks, a positive
+  `min_minutes`, or at least two free resources,
+- a resource with no `http(s)` URL, title, or use,
+- a concept without a self-test.
 
 A small number of concepts are **ladder-only** (no project forces them). The
 build warns about those instead of failing, and the atlas labels them.
@@ -171,15 +208,18 @@ build warns about those instead of failing, and the atlas labels them.
 
 1. Add the entry to `projects:` with `id`, `title`, `act`, `xp`, `est`,
    `concepts`, `shortcut`, `proof`, `mission`, `reward`, `pathway`, `tier`.
-2. Point every `concepts` id at an existing concept.
-3. Bump `meta.quest_total` and `meta.xp_total`.
-4. Run `python3 scripts/build.py` and confirm every reference resolves.
+2. Add the v2 contract: `role`, `brief`, `inputs`, `deliverables`, `done`,
+   `tasks` (4–8 with `text` and `detail`), `min_minutes`, and `resources`
+   (2–4 with `type`, `title`, `author`, `url`, `cost`, `use`).
+3. Point every `concepts` id at an existing concept.
+4. Bump `meta.quest_total` and `meta.xp_total`.
+5. Run `python3 scripts/build.py` and confirm every reference resolves.
 
 ### Adding a concept
 
-Add it to `concepts:` with `id`, `name`, `group`, `level`, `why`, then make sure
-every profile either covers its group in `defaults` or pins it in `overrides`.
-A concept no project forces will only ever be ladder-only.
+Add it to `concepts:` with `id`, `name`, `group`, `level`, `why`, `self_test`,
+then make sure every profile either covers its group in `defaults` or pins it in
+`overrides`. A concept no project forces will only ever be ladder-only.
 
 ---
 
@@ -193,15 +233,15 @@ app/
   app.js                 hash router and nine screens
   styles.css             charcoal console, lime signal, amber review
 data/
-  curriculum.yaml        80 projects, 12 acts, 88 concepts, badges, ranks
+  curriculum.yaml        80 role projects, 12 roles, 88 concepts, badges, ranks
 scripts/
   build.py               validate the dataset, inline everything
   serve.py               localhost server + browser open
 tests/
-  rules.test.js          gating, XP, badges, streaks (node:test)
-  store.test.js          sanitising, round-trips, bad imports
+  rules.test.js          pledge, tasks, timer, gating, XP, badges, streaks
+  store.test.js          sanitising, v1→v2 migration, round-trips, bad imports
   integration.test.js    runs against the built index.html
-  browser-e2e.html       real-browser harness: onboarding → proof → reload
+  browser-e2e.html       real-browser harness: pledge → timer → tasks → reload
   test_build.py          validator rejections and build determinism
   fixtures.js            a tiny synthetic dataset
 Makefile                 build, check, test, serve
@@ -216,7 +256,7 @@ Requirements: Python 3.10+ with PyYAML, and Node 20+ for the JS tests.
 make build     # regenerate index.html
 make check     # fail if the artifact is stale
 make test      # python + node test suites
-make e2e       # headless Chrome: onboarding → proof → reload → journal
+make e2e       # headless Chrome: pledge → timer → tasks → sign-off → reload
 make serve     # localhost preview
 ```
 

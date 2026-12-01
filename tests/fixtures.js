@@ -26,10 +26,10 @@ function makeData() {
   ];
 
   const concepts = [
-    { id: "c1", name: "Concept one", group: "G", why: "Because one." },
-    { id: "c2", name: "Concept two", group: "G", why: "Because two." },
-    { id: "c3", name: "Concept three", group: "G", why: "Because three." },
-    { id: "c9", name: "Concept nine", group: "G", why: "Because nine." },
+    { id: "c1", name: "Concept one", group: "G", why: "Because one.", self_test: "Do one without notes." },
+    { id: "c2", name: "Concept two", group: "G", why: "Because two.", self_test: "Do two without notes." },
+    { id: "c3", name: "Concept three", group: "G", why: "Because three.", self_test: "Do three without notes." },
+    { id: "c9", name: "Concept nine", group: "G", why: "Because nine.", self_test: "Do nine without notes." },
   ];
 
   const projects = [
@@ -71,8 +71,16 @@ function makeData() {
     out_of_scope: [],
     concepts,
     acts: [
-      { id: 0, name: "First", subtitle: "Start", intro: "Begin here.", boss: "B0" },
-      { id: 1, name: "Second", subtitle: "Continue", intro: "Then here.", boss: "B1" },
+      {
+        id: 0, name: "First", role: "First", subtitle: "Start", intro: "Begin here.", boss: "B0",
+        who: "You start.", ships: "A repo.", portfolio: "One repo.",
+        review_questions: ["Why?", "What broke?", "What next?"],
+      },
+      {
+        id: 1, name: "Second", role: "Second", subtitle: "Continue", intro: "Then here.", boss: "B1",
+        who: "You continue.", ships: "A model.", portfolio: "One model.",
+        review_questions: ["Why?", "What broke?", "What next?"],
+      },
     ],
     projects,
     bosses,
@@ -90,14 +98,22 @@ function project(id, act, xp, concepts) {
     id,
     title: `Project ${id}`,
     act,
+    role: act === 0 ? "First" : "Second",
     pathway: "Test",
     tier: "path",
     xp,
     est: "1 h",
+    min_minutes: 60,
     concepts,
     shortcut: "Do not fake it.",
     proof: "Paste what ran.",
     mission: `Ship ${id}.`,
+    brief: `Do ${id} and show the number.`,
+    inputs: "A small table and a terminal.",
+    deliverables: ["A report.", "A rerun command."],
+    done: "The report reruns and the number matches.",
+    tasks: [1, 2, 3, 4].map((n) => ({ text: `Task ${n} for ${id}.`, detail: "Make it checkable." })),
+    resources: [{ type: "docs", title: "Python docs", author: "Python", url: "https://docs.python.org/3/", cost: "free", use: "The tutorial." }],
     reward: "A thing.",
   };
 }

@@ -153,6 +153,15 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             err(f"boss {boss_ref} says act {boss.get('act')}, but act {act.get('id')} claims it")
         if not act.get("name") or not act.get("intro"):
             err(f"act {act.get('id')} needs name and intro")
+        if not str(act.get("role") or "").strip():
+            err(f"act {act.get('id')} needs a role name")
+        if act.get("role") != act.get("name"):
+            warn(f"act {act.get('id')} name and role differ; the UI shows role")
+        for field in ("who", "ships", "portfolio"):
+            if not str(act.get(field) or "").strip():
+                err(f"act {act.get('id')} is missing {field}")
+        if not isinstance(act.get("review_questions"), list) or len(act["review_questions"]) < 3:
+            err(f"act {act.get('id')} needs at least three review questions")
         bosses_per_act[act.get("id")] = bosses_per_act.get(act.get("id"), 0) + 1
 
     for boss in bosses:
@@ -173,9 +182,31 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
         projects_per_act[project.get("act")] = projects_per_act.get(project.get("act"), 0) + 1
         if not isinstance(project.get("xp"), int) or project.get("xp", 0) <= 0:
             err(f"project {pid} needs a positive integer xp")
-        for field in ("title", "mission", "proof", "shortcut", "reward", "pathway", "est"):
+        for field in ("title", "mission", "proof", "shortcut", "reward", "pathway", "est", "role", "brief", "inputs", "done"):
             if not str(project.get(field) or "").strip():
                 err(f"project {pid} is missing {field}")
+        for field in ("deliverables", "tasks", "resources"):
+            if not isinstance(project.get(field), list) or not project[field]:
+                err(f"project {pid} needs a non-empty {field} list")
+        tasks = project.get("tasks") or []
+        if not 4 <= len(tasks) <= 8:
+            err(f"project {pid} needs 4-8 tasks, found {len(tasks)}")
+        for index, task in enumerate(tasks):
+            if not isinstance(task, dict) or not str(task.get("text") or "").strip():
+                err(f"project {pid} task {index} needs text")
+        minutes = project.get("min_minutes")
+        if not isinstance(minutes, int) or minutes <= 0:
+            err(f"project {pid} needs a positive integer min_minutes")
+        for resource in project.get("resources") or []:
+            if not isinstance(resource, dict):
+                err(f"project {pid} has a malformed resource")
+                continue
+            if not str(resource.get("url") or "").startswith(("http://", "https://")):
+                err(f"project {pid} resource needs an http(s) url: {resource.get('title')!r}")
+            if resource.get("cost") not in (None, "free", "freemium", "paid"):
+                err(f"project {pid} resource has unknown cost {resource.get('cost')!r}")
+            if not str(resource.get("title") or "").strip() or not str(resource.get("use") or "").strip():
+                err(f"project {pid} resource needs title and use")
         links = project.get("concepts") or []
         if not links:
             err(f"project {pid} forces no concepts")
@@ -190,6 +221,10 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
     orphans = sorted(concept_ids - used_concepts)
     if orphans:
         warn(f"{len(orphans)} concepts are ladder-only (no project forces them): {', '.join(orphans)}")
+
+    for concept in concepts:
+        if not str(concept.get("self_test") or "").strip():
+            err(f"concept {concept.get('id')} needs a self_test")
 
     # --- profiles --------------------------------------------------------
     groups = {c.get("group") for c in concepts if c.get("group")}

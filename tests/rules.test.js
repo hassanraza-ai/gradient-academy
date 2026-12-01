@@ -17,6 +17,26 @@ function fresh(data) {
   return S.defaultSave(data, "Tester", TRACKS);
 }
 
+function sign(save) {
+  save.profile.pledge = { version: 2, at: "2026-03-01", phrase: R.PLEDGE_PHRASE };
+  return save;
+}
+
+function ready(data, save, id, day) {
+  sign(save);
+  const project = data.projects.find((p) => p.id === id);
+  save.tasks[id] = project.tasks.map(() => R.today(day || DAY1));
+  save.practice[id] = { ms: R.minMinutes(project) * 60000, running: false, last: 0 };
+  return save;
+}
+
+function finish(data, save, id, day) {
+  const project = data.projects.find((p) => p.id === id);
+  if (!project) return R.completeQuest(data, save, id, `${PROOF} ${id}`, TRACKS, day || DAY1);
+  ready(data, save, id, day);
+  return R.completeQuest(data, save, id, `${PROOF} ${id}`, TRACKS, day || DAY1);
+}
+
 describe("proof validation", () => {
   test("rejects empty, tiny, and placeholder proofs", () => {
     assert.match(R.validateProof(""), /at least 12 characters/);
@@ -71,8 +91,8 @@ describe("act gating", () => {
     assert.equal(R.actUnlocked(data, save, 0, TRACKS), true);
     assert.equal(R.actUnlocked(data, save, 1, TRACKS), false);
 
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
-    R.completeQuest(data, save, "P2", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
+    finish(data, save, "P2");
     assert.equal(R.actCleared(data, save, 0, TRACKS), false);
     assert.equal(R.actUnlocked(data, save, 1, TRACKS), false);
 
@@ -91,8 +111,8 @@ describe("act gating", () => {
       R.actCoreProjects(data, 0, TRACKS).map((p) => p.id),
       ["P1", "P2"]
     );
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
-    R.completeQuest(data, save, "P2", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
+    finish(data, save, "P2");
     assert.equal(R.questDone(save, "E1"), false);
     assert.equal(R.bossAvailable(data, save, R.bossForAct(data, 0), TRACKS), true);
   });
@@ -116,10 +136,10 @@ describe("act gating", () => {
     assert.equal(R.nextQuest(data, save, TRACKS).id, "P1");
     assert.equal(R.pendingBoss(data, save, TRACKS), null);
 
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
     assert.equal(R.nextQuest(data, save, TRACKS).id, "P2");
 
-    R.completeQuest(data, save, "P2", PROOF, TRACKS, DAY1);
+    finish(data, save, "P2");
     assert.equal(R.nextQuest(data, save, TRACKS), null);
     assert.equal(R.pendingBoss(data, save, TRACKS).id, "B0");
 
@@ -130,27 +150,44 @@ describe("act gating", () => {
 });
 
 describe("completing work", () => {
-  test("rejects locked, duplicate, and placeholder proofs", () => {
+  test("the gate order is pledge, tasks, time, then a spoken declaration", () => {
     const data = makeData();
     const save = fresh(data);
 
-    const locked = R.completeQuest(data, save, "P3", PROOF, TRACKS, DAY1);
-    assert.equal(locked.ok, false);
-    assert.match(locked.error, /locked/);
+    const unsigned = R.completeQuest(data, save, "P1", `${PROOF} P1`, TRACKS, DAY1);
+    assert.equal(unsigned.ok, false);
+    assert.match(unsigned.error, /pledge/);
 
-    const placeholder = R.completeQuest(data, save, "P1", "done", TRACKS, DAY1);
-    assert.equal(placeholder.ok, false);
+    sign(save);
+    const noTasks = R.completeQuest(data, save, "P1", `${PROOF} P1`, TRACKS, DAY1);
+    assert.equal(noTasks.ok, false);
+    assert.match(noTasks.error, /Tick every task/);
 
-    const ok = R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    save.tasks.P1 = data.projects.find((p) => p.id === "P1").tasks.map(() => R.today(DAY1));
+    const noTime = R.completeQuest(data, save, "P1", `${PROOF} P1`, TRACKS, DAY1);
+    assert.equal(noTime.ok, false);
+    assert.match(noTime.error, /Minimum practice/);
+
+    save.practice.P1 = { ms: R.minMinutes(data.projects.find((p) => p.id === "P1")) * 60000, running: false, last: 0 };
+    const blank = R.completeQuest(data, save, "P1", "", TRACKS, DAY1);
+    assert.equal(blank.ok, false);
+    assert.match(blank.error, /out loud/);
+
+    const ok = R.completeQuest(data, save, "P1", `${PROOF} P1`, TRACKS, DAY1);
     assert.equal(ok.ok, true);
     assert.equal(ok.xp, 10);
     assert.equal(ok.day, "2026-03-01");
+    assert.equal(save.progress.P1.declaration, `${PROOF} P1`);
 
-    const again = R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    const again = finish(data, save, "P1");
     assert.equal(again.ok, false);
-    assert.match(again.error, /already proven/);
+    assert.match(again.error, /already signed off/);
 
-    const unknown = R.completeQuest(data, save, "NOPE", PROOF, TRACKS, DAY1);
+    const locked = finish(data, save, "P3");
+    assert.equal(locked.ok, false);
+    assert.match(locked.error, /locked/);
+
+    const unknown = finish(data, save, "NOPE");
     assert.equal(unknown.ok, false);
     assert.match(unknown.error, /Unknown quest/);
   });
@@ -158,6 +195,7 @@ describe("completing work", () => {
   test("a boss cannot be cleared before its core quests", () => {
     const data = makeData();
     const save = fresh(data);
+    sign(save);
     const early = R.clearBoss(data, save, "B0", "Clone, run, output pasted.", TRACKS, DAY1);
     assert.equal(early.ok, false);
     assert.match(early.error, /locked/);
@@ -168,7 +206,7 @@ describe("completing work", () => {
     const save = fresh(data);
     assert.equal(R.totalXP(data, save), 0);
 
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
     assert.equal(R.totalXP(data, save), 10);
 
     R.logSession(save, 4, "Read a chapter", "2026-03-01");
@@ -267,14 +305,14 @@ describe("badges", () => {
     const data = makeData();
     const save = fresh(data);
 
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
     assert.ok(!R.badgesEarned(data, save, TRACKS).includes("q2"));
 
-    R.completeQuest(data, save, "P2", PROOF, TRACKS, DAY1);
+    finish(data, save, "P2");
     assert.ok(R.badgesEarned(data, save, TRACKS).includes("q2"));
     assert.ok(!R.badgesEarned(data, save, TRACKS).includes("mix"));
 
-    R.completeQuest(data, save, "E1", PROOF, TRACKS, DAY1);
+    finish(data, save, "E1");
     assert.ok(R.badgesEarned(data, save, TRACKS).includes("mix"));
 
     R.clearBoss(data, save, "B0", "Clone, run, output pasted.", TRACKS, DAY1);
@@ -294,10 +332,10 @@ describe("badges", () => {
   test("syncBadges records newly earned ids and is idempotent", () => {
     const data = makeData();
     const save = fresh(data);
-    R.completeQuest(data, save, "P1", PROOF, TRACKS, DAY1);
+    finish(data, save, "P1");
     assert.equal(save.badges.includes("q2"), false);
 
-    R.completeQuest(data, save, "P2", PROOF, TRACKS, DAY1);
+    finish(data, save, "P2");
     assert.ok(save.badges.includes("q2"), "completion syncs automatically");
     assert.deepEqual(R.syncBadges(data, save, TRACKS), [], "nothing new the second time");
 

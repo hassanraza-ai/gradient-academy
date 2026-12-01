@@ -15,11 +15,12 @@
 <script>
 /*
  * Zero-dependency browser test. Serve the repo root and open
- * /tests/browser-e2e.html. The harness clears the save, drives onboarding,
- * proves a quest, checks rejection, reloads, and logs a session.
+ * /tests/browser-e2e.html. The harness clears the save, drives onboarding and
+ * the pledge, starts the timer, ticks the checklist, records the served time,
+ * signs off a quest, reloads, and logs a session.
  *
- * The page prints RESULT: PASS or RESULT: FAIL, which scripts/e2e.py reads
- * from a headless Chrome --dump-dom run.
+ * The page sets <title>E2E PASS</title> or <title>E2E FAIL</title>, which
+ * scripts/e2e.py reads from a headless Chrome --dump-dom run.
  */
 const KEY = "gradient-academy-save-v1";
 const log = [];
@@ -49,7 +50,7 @@ async function main() {
 
   const frame = document.getElementById("app");
   const first = loaded(frame);
-  frame.src = "index.html";
+  frame.src = "/index.html";
   await first;
   const w = frame.contentWindow;
   let d = frame.contentDocument;
@@ -62,48 +63,75 @@ async function main() {
   }
   d.querySelector('form[data-form="begin"]').requestSubmit();
   await sleep(120);
+  assert(d.querySelector('form[data-form="pledge-onboard"]'), "onboarding leads to the pledge");
+  assert(!w.localStorage.getItem(KEY), "no save before the pledge");
 
-  assert(d.querySelector("h1").textContent.trim() === "Intern", "onboarding leads to the dashboard");
-  assert(w.localStorage.getItem(KEY), "the save reached localStorage");
+  d.querySelector('input[name="phrase"]').value = "I will show my work";
+  d.querySelector('input[name="understand"]').checked = true;
+  d.querySelector('form[data-form="pledge-onboard"]').requestSubmit();
+  await sleep(160);
+  let save = JSON.parse(w.localStorage.getItem(KEY));
+  assert(save && save.profile.pledge, "the pledge is stored");
+  assert(d.querySelector("h1").textContent.trim() === "Intern", "the pledge leads to the dashboard");
 
   w.location.hash = "#/quest/S01";
-  await sleep(120);
+  await sleep(140);
   assert(d.querySelector("h1").textContent.includes("Dev environment"), "quest S01 renders");
+  assert(!d.querySelector('form[data-form="quest"]'), "sign-off is closed before tasks and time");
 
-  let form = d.querySelector('form[data-form="quest"]');
-  form.querySelector("textarea").value = "done";
-  form.requestSubmit();
-  await sleep(120);
-  let save = JSON.parse(w.localStorage.getItem(KEY));
-  assert(!save.progress.S01, "placeholder proof is refused");
-
-  form = d.querySelector('form[data-form="quest"]');
-  form.querySelector("textarea").value = "Cloned to /tmp/lab and the hello script printed Python 3.13.7.";
-  form.requestSubmit();
-  await sleep(120);
+  const start = d.querySelector('[data-action="timer-start"]');
+  assert(start, "the practice timer is visible");
+  start.click();
+  await sleep(1200);
   save = JSON.parse(w.localStorage.getItem(KEY));
-  assert(save.progress.S01, "a real proof is recorded");
-  assert(d.body.textContent.includes("Proven"), "the quest page shows the proof");
+  assert(save.practice.S01 && save.practice.S01.running, "the timer is running and persisted");
+
+  const tasks = Array.from(d.querySelectorAll('input[data-action="task"]'));
+  assert(tasks.length >= 4, "the quest has a real checklist");
+  for (const box of tasks) {
+    box.checked = true;
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  await sleep(160);
+  assert(!d.querySelector('form[data-form="quest"]'), "tasks alone do not open the sign-off");
+
+  save = JSON.parse(w.localStorage.getItem(KEY));
+  save.practice.S01 = { ms: 180 * 60000, running: false, last: 0 };
+  w.localStorage.setItem(KEY, JSON.stringify(save));
+  const reloadedQuest = loaded(frame);
+  frame.src = "/index.html?e2e=quest";
+  await reloadedQuest;
+  d = frame.contentDocument;
+  await sleep(160);
+  const form = d.querySelector('form[data-form="quest"]');
+  assert(form, "served time plus tasks opens the sign-off");
+  form.querySelector('input[name="confirm"]').checked = true;
+  form.querySelector('textarea[name="note"]').value = "E2E note";
+  form.requestSubmit();
+  await sleep(160);
+  save = JSON.parse(w.localStorage.getItem(KEY));
+  assert(save.progress.S01 && save.progress.S01.declaration.includes("S01"), "the spoken declaration is recorded");
+  assert(save.progress.S01.note === "E2E note", "the optional note is recorded");
 
   w.location.hash = "#/dashboard";
-  await sleep(120);
+  await sleep(140);
   assert(d.body.textContent.includes("40 XP"), "the dashboard reflects banked XP");
 
   const reloaded = loaded(frame);
-  frame.src = "index.html?e2e=reload";
+  frame.src = "/index.html?e2e=reload";
   await reloaded;
   d = frame.contentDocument;
-  await sleep(150);
+  await sleep(160);
   assert(d.body.textContent.includes("40 XP"), "progress survives a reload");
   assert(!d.body.textContent.includes("Learn AI by shipping it"), "onboarding does not reappear");
 
   frame.contentWindow.location.hash = "#/journal";
-  await sleep(120);
+  await sleep(140);
   const logForm = frame.contentDocument.querySelector('form[data-form="log"]');
   logForm.querySelector('input[name="hours"]').value = "2";
   logForm.querySelector('input[name="note"]').value = "E2E session";
   logForm.requestSubmit();
-  await sleep(120);
+  await sleep(140);
   const after = JSON.parse(frame.contentWindow.localStorage.getItem(KEY));
   assert(after.hours === 2, "a logged session persists");
 

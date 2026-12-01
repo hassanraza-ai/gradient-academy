@@ -81,17 +81,41 @@ describe("the shipped artifact", () => {
     }
   });
 
-  test("the first real quest can be proven and the rules accept it", () => {
+  test("every quest carries a v2 contract", () => {
+    for (const project of DATA.projects) {
+      assert.ok(project.role, `${project.id} role`);
+      assert.ok(project.brief && project.brief.length > 80, `${project.id} brief`);
+      assert.ok(project.inputs, `${project.id} inputs`);
+      assert.ok(Array.isArray(project.tasks) && project.tasks.length >= 4 && project.tasks.length <= 8, `${project.id} tasks`);
+      assert.ok(project.min_minutes > 0, `${project.id} min_minutes`);
+      assert.ok(Array.isArray(project.deliverables) && project.deliverables.length >= 2, `${project.id} deliverables`);
+      assert.ok(Array.isArray(project.resources) && project.resources.length >= 2, `${project.id} resources`);
+      const free = project.resources.filter((resource) => resource.cost !== "paid");
+      assert.ok(free.length >= 2, `${project.id} needs at least two free resources`);
+      for (const resource of project.resources) {
+        assert.match(resource.url, /^https:\/\//, `${project.id} resource url`);
+      }
+    }
+    for (const concept of DATA.concepts) {
+      assert.ok(concept.self_test, `${concept.id} self_test`);
+    }
+  });
+
+  test("the first real quest can be signed off and the rules accept it", () => {
     const save = S.defaultSave(DATA, "Learner", DATA.meta.default_tracks);
     const s01 = DATA.projects.find((p) => p.id === "S01");
     assert.ok(s01, "S01 exists");
     assert.equal(R.isCoreQuest(DATA, s01, DATA.meta.default_tracks), true);
 
+    save.profile.pledge = { version: 2, at: "2026-03-01", phrase: R.PLEDGE_PHRASE };
+    save.tasks.S01 = s01.tasks.map(() => "2026-03-01");
+    save.practice.S01 = { ms: R.minMinutes(s01) * 60000, running: false, last: 0 };
+
     const result = R.completeQuest(
       DATA,
       save,
       "S01",
-      "Cloned into /tmp/lab, ran the pinned install, and the hello script printed Python 3.13.7.",
+      `I, Learner, completed S01 — ${s01.title}. I did every task, I served the minimum, and the result is my own.`,
       DATA.meta.default_tracks
     );
     assert.equal(result.ok, true);
@@ -105,10 +129,22 @@ describe("the shipped artifact", () => {
     assert.equal(R.pendingBoss(DATA, save, DATA.meta.default_tracks), null);
   });
 
-  test("a placeholder proof is refused on the real catalog", () => {
+  test("a quest without the pledge, tasks, or time is refused on the real catalog", () => {
     const save = S.defaultSave(DATA, "Learner", DATA.meta.default_tracks);
-    const result = R.completeQuest(DATA, save, "S01", "done", DATA.meta.default_tracks);
-    assert.equal(result.ok, false);
+    const unsigned = R.completeQuest(DATA, save, "S01", "I did it.", DATA.meta.default_tracks);
+    assert.equal(unsigned.ok, false);
+    assert.equal(R.totalXP(DATA, save), 0);
+
+    save.profile.pledge = { version: 2, at: "2026-03-01", phrase: R.PLEDGE_PHRASE };
+    const noTasks = R.completeQuest(DATA, save, "S01", "I did it.", DATA.meta.default_tracks);
+    assert.equal(noTasks.ok, false);
+    assert.match(noTasks.error, /Tick every task/);
+
+    const s01 = DATA.projects.find((p) => p.id === "S01");
+    save.tasks.S01 = s01.tasks.map(() => "2026-03-01");
+    const noTime = R.completeQuest(DATA, save, "S01", "I did it.", DATA.meta.default_tracks);
+    assert.equal(noTime.ok, false);
+    assert.match(noTime.error, /Minimum practice/);
     assert.equal(R.totalXP(DATA, save), 0);
   });
 

@@ -88,8 +88,8 @@ def main() -> int:
         server.shutdown()
 
     dom = proc.stdout
-    if "RESULT: PASS" in dom:
-        print("browser e2e passed: onboarding → proof → reload → journal")
+    if "<title>E2E PASS</title>" in dom:
+        print("browser e2e passed: pledge → timer → tasks → sign-off → reload → journal")
         return 0
 
     print("browser e2e FAILED", file=sys.stderr)
