@@ -132,7 +132,18 @@ class BuildTestCase(unittest.TestCase):
         self.assertIn("Gradient Academy", html)
         self.assertIn("<style>", html)
         self.assertNotIn("<script src=", html)
-        self.assertNotIn('href="http', html)
+        canonical = '<link rel="canonical" href="https://hassanraza-ai.github.io/gradient-academy/">'
+        # A canonical URL is metadata, not a resource the browser loads.
+        self.assertNotIn('href="http', html.replace(canonical, "", 1))
+
+    def test_social_preview_metadata_matches_public_demo(self):
+        html = build.build_html(self.data)
+        base = "https://hassanraza-ai.github.io/gradient-academy/"
+        self.assertIn(f'<link rel="canonical" href="{base}">', html)
+        self.assertIn(f'<meta property="og:url" content="{base}">', html)
+        self.assertIn(f'<meta property="og:image" content="{base}docs/dashboard.png">', html)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+        self.assertIn(f'<meta name="twitter:image" content="{base}docs/dashboard.png">', html)
 
     def test_index_html_is_current(self):
         out = ROOT / "index.html"
