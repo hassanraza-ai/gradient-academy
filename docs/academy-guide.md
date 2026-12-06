@@ -123,8 +123,9 @@ adapt.
 - **Export** writes a plain JSON file: sign-offs, notes, task ticks, practice
   records, mastery, re-tests, streak, hours. **Import** validates it before
   replacing anything.
-- The repository contains no name, email, location, or account identifier. The
-  app asks only for a display name, and you can leave it blank.
+- No learner identity is embedded in the app. The published project URL appears
+  in share metadata; the app asks only for an optional display name, stored in
+  your browser save.
 
 Clearing site data deletes the save. Export before you reset.
 

@@ -17,19 +17,31 @@ const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const MATCH = HTML.match(/window\.CURRICULUM_DATA=([\s\S]*?);<\/script>/);
 assert.ok(MATCH, "index.html must embed window.CURRICULUM_DATA");
 const DATA = JSON.parse(MATCH[1]);
+const PUBLIC_DEMO = "https://hassanraza-ai.github.io/gradient-academy/";
+const PUBLIC_METADATA = [
+  `<link rel="canonical" href="${PUBLIC_DEMO}">`,
+  `<meta property="og:url" content="${PUBLIC_DEMO}">`,
+  `<meta property="og:image" content="${PUBLIC_DEMO}docs/dashboard.png">`,
+  `<meta name="twitter:image" content="${PUBLIC_DEMO}docs/dashboard.png">`,
+];
+const HTML_WITHOUT_PUBLIC_METADATA = PUBLIC_METADATA.reduce(
+  (html, tag) => html.replace(tag, ""), HTML,
+);
 
 describe("the shipped artifact", () => {
   test("is self-contained and makes no network calls", () => {
     assert.doesNotMatch(HTML, /<script[^>]+src=/i);
-    assert.doesNotMatch(HTML, /<link[^>]+href=["']https?:/i);
+    assert.doesNotMatch(HTML_WITHOUT_PUBLIC_METADATA, /<link[^>]+href=["']https?:/i);
     assert.doesNotMatch(HTML, /\bfetch\s*\(/);
     assert.doesNotMatch(HTML, /XMLHttpRequest/);
     assert.match(HTML, /<style>/);
     assert.match(HTML, /window\.CURRICULUM_DATA=/);
   });
 
-  test("carries no personal identifiers", () => {
-    assert.doesNotMatch(HTML, /hassanraza|mrgeek|swabi|hassan/i);
+  test("separates public project metadata from personal identifiers", () => {
+    const head = HTML.split("</head>")[0];
+    for (const tag of PUBLIC_METADATA) assert.ok(head.includes(tag), tag);
+    assert.doesNotMatch(HTML_WITHOUT_PUBLIC_METADATA, /hassanraza|mrgeek|swabi|hassan/i);
   });
 
   test("metadata agrees with the actual catalog", () => {
