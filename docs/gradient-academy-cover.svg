@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 306" role="img" aria-labelledby="title desc">
+<title id="title">Gradient Academy</title><desc id="desc">Build projects, record earned evidence, and return to concepts. An offline campaign with 80 projects, 12 roles and 88 concepts.</desc>
+<defs>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#191e17"/><stop offset="1" stop-color="#0d130e"/></linearGradient>
+  <linearGradient id="signal" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#516a44"/><stop offset="1" stop-color="#d4fd75"/></linearGradient>
+  <pattern id="raster" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#c6f28f" stroke-opacity=".12"/></pattern>
+</defs>
+<rect width="1200" height="306" rx="24" fill="url(#base)"/>
+<path d="M805 27h364v252H805z" fill="url(#raster)"/>
+<path d="M816 201h62v-38h76v-39h78V81h85" fill="none" stroke="url(#signal)" stroke-width="3"/>
+<path d="M816 219h301" stroke="#4e6343" stroke-dasharray="4 6"/>
+<g fill="#d4fd75"><circle cx="878" cy="163" r="5"/><circle cx="954" cy="124" r="5"/><circle cx="1032" cy="81" r="5"/><circle cx="1117" cy="81" r="5"/></g>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <text x="59" y="71" fill="#dbfa88" font-size="16" font-weight="700" letter-spacing="3">THE BUILD-FIRST AI CURRICULUM</text>
+  <text x="60" y="186" fill="#c6ccb9" font-size="23">Projects first. Measure what you can still do.</text>
+  <text x="829" y="256" fill="#bdcdae" font-size="14">BUILD / PROVE / RETEST</text>
+  <text x="61" y="253" fill="#e6efdb" font-size="17">80 PROJECTS</text>
+  <text x="233" y="253" fill="#e6efdb" font-size="17">12 ROLES</text>
+  <text x="371" y="253" fill="#e6efdb" font-size="17">88 CONCEPTS</text>
+</g>
+<text x="54" y="142" fill="#f7f9ec" font-family="system-ui, sans-serif" font-size="71" font-weight="800" letter-spacing="-4">Gradient Academy</text>
+</svg>
