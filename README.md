@@ -7,7 +7,8 @@
 <p align="center"><strong>Build AI projects you can explain, reproduce, and defend.</strong></p>
 
 <p align="center">
-  <a href="#run-it">Run it</a>
+  <a href="https://hassanraza-ai.github.io/gradient-academy/"><strong>Launch the academy</strong></a>
+  · <a href="#run-it">Run offline</a>
   · <a href="#how-it-works">How it works</a>
   · <a href="docs/academy-guide.md#tracks">Compare tracks</a>
   · <a href="#develop">Develop</a>
@@ -24,12 +25,13 @@ done. The entire app ships as one HTML file: no account, installation, or teleme
 
 ## Run it
 
-1. Clone or download this repository.
-2. Open [`index.html`](index.html) from the download in a modern browser.
-3. Pick your tracks and begin your first project.
+**Online:** [Launch Gradient Academy](https://hassanraza-ai.github.io/gradient-academy/) and choose your tracks. The hosted app is the same single HTML file as the offline copy.
 
-No build is needed to use the app. If your browser does not keep progress
-for files opened directly, use the bundled localhost server with Python 3:
+**Offline:** [Download the ZIP](https://github.com/hassanraza-ai/gradient-academy/archive/refs/heads/main.zip),
+extract it, and open `index.html` in a modern browser. No build is needed.
+
+If your browser does not keep progress for files opened directly, use the
+bundled localhost server with Python 3:
 
 ```sh
 python3 scripts/serve.py
@@ -60,8 +62,9 @@ self-tests help you keep an honest record. **XP is a receipt, not a credential.*
 
 ## Privacy and your data
 
-Progress stays in your browser. Use **Export** before moving browsers or
-clearing site data, and **Import** to restore a JSON save. The app validates
+Progress stays in your browser. The online and offline copies do not share a
+save automatically. Use **Export** in the copy you want to leave, then **Import**
+in the copy you want to use. Export before clearing site data. The app validates
 the save before replacing your current progress.
 
 ## Develop
