@@ -309,7 +309,10 @@
               <a class="pill link" href="#/trophies">${save.badges.length} badges</a>
             </div>
           </header>
-          <div class="page">${content}</div>
+          <div class="page">
+            ${S.hasSessionSave(DATA) ? '<p class="muted" role="status">Progress is only saved in this tab. <a href="#/settings">Export a backup in Settings</a> before closing it.</p>' : ''}
+            ${content}
+          </div>
         </main>
         <nav class="mobile-nav" aria-label="Mobile">
           ${MOBILE_NAV.map(([k, l, g]) => navLink(k, l, g, current)).join("")}

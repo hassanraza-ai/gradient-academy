@@ -15,24 +15,9 @@
   const THEMES = new Set(["dark", "light"]);
   const SAVE_VERSION = 2;
 
-  function memoryStorage() {
-    const map = new Map();
-    return {
-      getItem: (k) => (map.has(k) ? map.get(k) : null),
-      setItem: (k, v) => map.set(k, v),
-      removeItem: (k) => map.delete(k),
-    };
-  }
-
-  function backend(storage) {
-    if (storage) return storage;
-    try {
-      if (root.localStorage) return root.localStorage;
-    } catch (error) {
-      /* file:// with storage disabled */
-    }
-    return memoryStorage();
-  }
+  // Keep pending writes for this page when localStorage is unavailable or full.
+  // A pending write is newer than the persistent copy until a save succeeds.
+  const sessionSaves = new Map();
 
   function defaultSave(data, name, tracks) {
     return {
@@ -187,10 +172,13 @@
   }
 
   function load(data, storage) {
-    const store = backend(storage);
+    const key = data.meta.storage_key;
     let raw = null;
     try {
-      raw = JSON.parse(store.getItem(data.meta.storage_key) || "null");
+      const saved = storage
+        ? storage.getItem(key)
+        : sessionSaves.get(key) ?? root.localStorage?.getItem(key);
+      raw = JSON.parse(saved || "null");
     } catch (error) {
       raw = null;
     }
@@ -199,8 +187,27 @@
   }
 
   function persist(data, state, storage) {
-    backend(storage).setItem(data.meta.storage_key, JSON.stringify(state));
+    const key = data.meta.storage_key;
+    const payload = JSON.stringify(state);
+    if (storage) {
+      storage.setItem(key, payload);
+      return state;
+    }
+    try {
+      if (root.localStorage) {
+        root.localStorage.setItem(key, payload);
+        sessionSaves.delete(key);
+        return state;
+      }
+    } catch (error) {
+      // Storage may be denied on access or may reject a write at quota.
+    }
+    sessionSaves.set(key, payload);
     return state;
+  }
+
+  function hasSessionSave(data) {
+    return sessionSaves.has(data.meta.storage_key);
   }
 
   function exportJSON(state) {
@@ -227,6 +234,7 @@
   return {
     defaultSave,
     exportJSON,
+    hasSessionSave,
     importJSON,
     load,
     persist,

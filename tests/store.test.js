@@ -155,6 +155,58 @@ describe("load and persist", () => {
     assert.deepEqual(loaded.state.progress, {});
   });
 
+  test("retains session progress when browser storage rejects writes", () => {
+    const data = makeData();
+    data.meta.storage_key += "-denied-writes";
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    const store = memory();
+    let writable = false;
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: store.getItem,
+        setItem(key, value) {
+          if (!writable) throw new Error("storage full");
+          store.setItem(key, value);
+        },
+      },
+    });
+    try {
+      store.setItem(data.meta.storage_key, JSON.stringify(S.defaultSave(data, "Old", TRACKS)));
+      const current = S.defaultSave(data, "Current", TRACKS);
+      S.persist(data, current);
+      assert.equal(S.load(data).state.profile.name, "Current");
+      assert.equal(S.hasSessionSave(data), true);
+      assert.equal(JSON.parse(store.getItem(data.meta.storage_key)).profile.name, "Old");
+
+      writable = true;
+      S.persist(data, S.defaultSave(data, "Recovered", TRACKS));
+      assert.equal(S.load(data).state.profile.name, "Recovered");
+      assert.equal(S.hasSessionSave(data), false);
+      assert.equal(JSON.parse(store.getItem(data.meta.storage_key)).profile.name, "Recovered");
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+      else delete globalThis.localStorage;
+    }
+  });
+
+  test("retains session progress when localStorage is inaccessible", () => {
+    const data = makeData();
+    data.meta.storage_key += "-inaccessible";
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() { throw new Error("blocked"); },
+    });
+    try {
+      S.persist(data, S.defaultSave(data, "Offline", TRACKS));
+      assert.equal(S.load(data).state.profile.name, "Offline");
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+      else delete globalThis.localStorage;
+    }
+  });
+
   test("falls back to globalThis.localStorage when no backend is injected", () => {
     const data = makeData();
     const store = memory();
