@@ -79,3 +79,7 @@ make test
 ```
 
 [Editing the curriculum](docs/academy-guide.md#edit-the-curriculum) · [Repository layout](docs/academy-guide.md#repository-layout) · [MIT license](LICENSE)
+
+## Project status
+
+See the [workflow and Kanban snapshot](docs/project-board.md) for work available on main, in review, and suggested next.
