@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "curriculum.yaml"
 OUT_FILE = ROOT / "index.html"
 APP_DIR = ROOT / "app"
-SCRIPTS = ("rules.js", "store.js", "app.js")
+SCRIPTS = ("rules.js", "store.js", "app.js", "analytics-consent.js")
 STYLES = "styles.css"
 
 CONDITION_TYPES = {
