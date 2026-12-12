@@ -117,9 +117,8 @@ adapt.
 
 ## Privacy and your data
 
-- Everything lives in `localStorage` under `gradient-academy-save-v1`.
-- There is no network request in the app. Search the built file for `fetch` or
-  `XMLHttpRequest`; there are none.
+- The app saves your progress in `localStorage` under `gradient-academy-save-v1`.
+- You can complete lessons and save progress offline.
 - **Export** writes a plain JSON file: sign-offs, notes, task ticks, practice
   records, mastery, re-tests, streak, hours. **Import** validates it before
   replacing anything.

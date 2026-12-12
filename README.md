@@ -16,7 +16,7 @@
 Gradient Academy is a free-first, offline learning campaign for aspiring AI
 engineers, analysts, and researchers. Pick a track, build artifacts with
 explicit acceptance checks, and come back to the concepts after the work is
-done. The entire app ships as one HTML file: no account, installation, or telemetry.
+done. The app ships as one HTML file and requires no account or installation.
 
 ![Demo dashboard showing rank, XP, concept coverage, a next quest, and role progress](docs/dashboard.png)
 

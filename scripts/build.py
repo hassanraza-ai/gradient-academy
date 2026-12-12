@@ -390,7 +390,7 @@ def build_html(data: dict) -> str:
   <div style="max-width:44rem;margin:12vh auto;padding:0 1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
     <h1 style="font-size:1.6rem">Gradient Academy needs JavaScript</h1>
     <p>The whole academy is one HTML file, but the campaign engine runs in your browser.
-       Enable JavaScript and reload. Nothing is sent anywhere.</p>
+       Enable JavaScript and reload.</p>
   </div>
 </noscript>
 <script>window.CURRICULUM_DATA={js_literal(data)};</script>

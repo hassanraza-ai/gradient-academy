@@ -2,7 +2,7 @@
  * Gradient Academy — UI.
  *
  * A hash router over a single page. Data is injected by the build; the save
- * lives in localStorage. No network, no framework, no build step at runtime.
+ * lives in localStorage. No framework or build step at runtime.
  */
 (function () {
   "use strict";
@@ -132,7 +132,7 @@
           <div class="brand big"><span class="brand-mark">GA</span><span class="brand-text"><strong>Gradient Academy</strong><small>Baseline Labs</small></span></div>
           <p class="eyebrow">Before the first quest</p>
           <h1>The work is the point. The record is only worth what you put in it.</h1>
-          <p class="lede">This app runs on your machine and trusts you. There is no account, no server, and no way for it to check what you did. That is exactly why the next screen is a signature, not a checkbox.</p>
+          <p class="lede">You assess your own work. On the next screen, sign the pledge to confirm that you’ll report your progress honestly.</p>
           <ol class="pledge-list">${commitments.map((line) => `<li>${esc(line)}</li>`).join("")}</ol>
           <form data-form="${onboarding ? "pledge-onboard" : "pledge"}">
             <label class="field">
@@ -342,7 +342,7 @@
           <div class="brand big"><span class="brand-mark">GA</span><span class="brand-text"><strong>Gradient Academy</strong><small>Baseline Labs</small></span></div>
           <p class="eyebrow">A build-first academy</p>
           <h1>Learn AI by shipping it.</h1>
-          <p class="lede">Eighty projects, twelve role reviews, eighty-eight concepts. Pick the profile you are becoming; the map, the reviews, and the ledger adapt to it. Everything runs offline in this one file. Before you start, you will sign one honesty pledge.</p>
+          <p class="lede">Eighty projects, twelve role reviews, eighty-eight concepts. Pick the profile you are becoming; the map, the reviews, and the ledger adapt to it. You can complete the lessons offline. Before you start, you will sign one honesty pledge.</p>
           <form data-form="begin" class="onboard-form">
             <label class="field">
               <span>What should the lab call you?</span>
@@ -354,7 +354,7 @@
             </fieldset>
             <div class="onboard-actions">
               <button class="btn primary big" type="submit">Continue to the pledge ${icon("arrow", 18)}</button>
-              <p class="fine">No account, no network, no telemetry. Your progress stays in this browser and you can export it any time.</p>
+              <p class="fine">No account required. Your progress stays in this browser and you can export it any time.</p>
             </div>
           </form>
           <p class="fine quotient">${DATA.meta.quest_total} quests · ${DATA.meta.boss_total} bosses · ${DATA.meta.concept_total} concepts · ${DATA.meta.xp_total} XP available</p>
@@ -898,7 +898,7 @@
         </section>
         <section class="panel">
           <div class="panel-head"><h2>Export / import</h2></div>
-          <p class="muted">The save is plain JSON: sign-offs, notes, tasks, practice time, mastery, re-tests, streak, hours. No account and no server. Import replaces the current save after validation.</p>
+          <p class="muted">The save is plain JSON: sign-offs, notes, tasks, practice time, mastery, re-tests, streak, hours. You can save and restore progress without an account. Import replaces the current save after validation.</p>
           <div class="head-actions"><button class="btn" data-action="export" type="button">Download JSON</button><label class="btn ghost file-btn">Choose file<input type="file" id="import-file-2" accept="application/json,.json" hidden></label></div>
         </section>
       </div>
@@ -1010,7 +1010,7 @@
           <div><strong>${DATA.acts.length}</strong><span>acts</span></div>
           <div><strong>${DATA.badges.length}</strong><span>badges</span></div>
         </div>
-        <p class="fine">Dataset version ${DATA.meta.version}. Generated from <code>data/curriculum.yaml</code>; the app never phones home.</p>
+        <p class="fine">Dataset version ${DATA.meta.version}. Generated from <code>data/curriculum.yaml</code>.</p>
       </section>`;
   }
 
