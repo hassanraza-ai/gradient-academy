@@ -148,6 +148,7 @@
               <button class="btn primary big" type="submit">Sign and ${onboarding ? "begin" : "continue"} ${icon("arrow", 18)}</button>
               ${onboarding ? `<button class="btn ghost" type="button" data-action="pledge-back">Back</button>` : ""}
               <p class="fine">Your signature is stored only in this browser, with the date and the exact phrase.</p>
+              <privacy-settings></privacy-settings>
             </div>
           </form>
         </div>
@@ -358,6 +359,7 @@
             </div>
           </form>
           <p class="fine quotient">${DATA.meta.quest_total} quests · ${DATA.meta.boss_total} bosses · ${DATA.meta.concept_total} concepts · ${DATA.meta.xp_total} XP available</p>
+          <privacy-settings></privacy-settings>
         </div>
         <div class="onboard-art" aria-hidden="true">
           <svg viewBox="0 0 400 400">
@@ -958,7 +960,7 @@
       </label>`).join("");
     const pledge = save.profile.pledge;
     return `
-      <div class="page-head"><div><p class="eyebrow">Settings</p><h1>Your lab</h1><p class="lede">Everything here is local. There is no account, no sync, and no request leaving this file.</p></div></div>
+      <div class="page-head"><div><p class="eyebrow">Settings</p><h1>Your lab</h1><p class="lede">Your learning progress is stored in this browser.</p><privacy-settings></privacy-settings></div></div>
       <div class="grid-2">
         <section class="panel">
           <h2>Profile</h2>
