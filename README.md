@@ -78,4 +78,4 @@ make check
 make test
 ```
 
-[Editing the curriculum](docs/academy-guide.md#edit-the-curriculum) · [Repository layout](docs/academy-guide.md#repository-layout) · [MIT license](LICENSE)
+[Editing the curriculum](docs/academy-guide.md#edit-the-curriculum) · [Repository layout](docs/academy-guide.md#repository-layout) · [MIT + NO CLAUDE License (MITNC-1.0) (LicenseRef-MITNC-1.0)](LICENSE)
