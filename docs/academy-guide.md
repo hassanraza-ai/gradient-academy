@@ -235,5 +235,5 @@ in `app/rules.js`, the UI cannot enforce it either.
 
 ## License
 
-MIT. See [LICENSE](../LICENSE).
+MIT + NO CLAUDE License (MITNC-1.0) (LicenseRef-MITNC-1.0). See [LICENSE](../LICENSE).
 
