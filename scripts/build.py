@@ -350,12 +350,16 @@ def build_html(data: dict) -> str:
     scripts = "\n".join(read_app_file(name) for name in SCRIPTS)
     meta = data["meta"]
     revision = digest(data)
-    title = meta.get("title", "Gradient Academy")
-    tagline = meta.get("tagline", "")
+    name = meta.get("title", "Gradient Academy")
+    title = f"{name} | Build-first AI engineering curriculum"
     description = (
-        f"{tagline}. {meta.get('quest_total')} projects, {meta.get('boss_total')} act reviews, "
-        f"and {meta.get('concept_total')} concepts. Offline, local-first, no account."
+        f"Build {meta.get('quest_total')} hands-on AI projects across "
+        f"{meta.get('boss_total')} roles and revisit {meta.get('concept_total')} concepts. "
+        "Free-first, works offline, no account required."
     )
+    site_url = "https://hassanraza-ai.github.io/gradient-academy/"
+    preview_url = f"{site_url}docs/dashboard.png"
+    preview_alt = "Gradient Academy demo dashboard showing rank, progress, and the next quest."
 
     favicon = (
         "data:image/svg+xml,"
@@ -374,6 +378,19 @@ def build_html(data: dict) -> str:
 <meta name="theme-color" content="#0f1115">
 <meta name="description" content="{escape_attr(description)}">
 <title>{escape_attr(title)}</title>
+<link rel="canonical" href="{site_url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{escape_attr(name)}">
+<meta property="og:title" content="{escape_attr(title)}">
+<meta property="og:description" content="{escape_attr(description)}">
+<meta property="og:url" content="{site_url}">
+<meta property="og:image" content="{preview_url}">
+<meta property="og:image:alt" content="{escape_attr(preview_alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{escape_attr(title)}">
+<meta name="twitter:description" content="{escape_attr(description)}">
+<meta name="twitter:image" content="{preview_url}">
+<meta name="twitter:image:alt" content="{escape_attr(preview_alt)}">
 <link rel="icon" href="{favicon}">
 <!--
   Gradient Academy — generated file. Do not edit.
